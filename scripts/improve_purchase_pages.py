@@ -171,7 +171,7 @@ def price_answer(category_id, data):
     overview += '<p class="purchase-note">取得時点の掲載候補だけを集計しています。市場全体の最安値・相場ではありません。クーポン・ポイント還元は含みません。地域別送料、在庫、必要な量は購入前に確認してください。</p>'
     answers = {
         'laundry': ('洗濯洗剤はどこが安い？今日の比較価格', '同じ銘柄・タイプなら、店頭の税込価格を容量で割り、下の楽天送料込み単価と比べると買い先を選べます。濃縮度が違う洗剤同士は100g単価だけで決めず、1回使用量もそろえてください。'),
-        'toilet-paper': ('トイレットペーパーはいくらなら安い？', '1ロールの長さが違うと、ロール単価の安さが逆転します。シングル同士・ダブル同士で「支払総額 ÷ 総メートル数」を比較してください。下の商品一覧は、商品名で確認できた重ね数別の10m単価ごとに安い順で表示します。'),
+        'toilet-paper': ('トイレットペーパーはいくらなら安い？', '1ロールの長さが違うと、ロール単価の安さが逆転します。シングル同士・ダブル同士で「支払総額 ÷（1ロールの長さ × ロール数）× 10」で10m単価を比較してください。下の商品一覧は、商品名で確認できた重ね数別の10m単価ごとに安い順で表示します。'),
         'tissue': ('ティッシュはどこが安い？今日の値段比較', '同じ組数なら1箱単価で比較できます。200組と250組など組数が違う場合は「支払総額 ÷ 箱数 ÷ 1箱の組数 × 100」で100組単価を比較してください。400枚（200組）は200組として計算します。'),
     }
     heading, answer = answers[category_id]
@@ -190,6 +190,21 @@ def price_answer(category_id, data):
         '店頭価格や在庫は取得していません。店舗別の最安順位は表示できません。</p>'
         '</section>'
     ) if category_id == 'laundry' else ''
+    if category_id == 'toilet-paper':
+        store_comparison = (
+            '<section class="store-comparison-method" aria-labelledby="toilet-comparison-title">'
+            '<h3 id="toilet-comparison-title">同じ重ね数で、単価と支払総額を比べる</h3>'
+            '<p><strong>楽天の単価ランキング：</strong>シングル同士・ダブル同士で10m単価を比較します。'
+            '必要なロール数、1ロールの長さ、送料込み支払総額も確認してください。</p>'
+            '<p><strong>楽天・Yahoo!の送料込み比較：</strong>同一商品・同じ重ね数・長さ・販売個数で、'
+            '両モールの送料込み価格を確認できた候補のみを比較します。'
+            '掲載がある場合はページ内の横断比較欄で確認できます。</p>'
+            '<p><strong>店頭価格の手入力比較：</strong>店頭の税込価格を入力し、楽天の同一商品と比較します。'
+            '店頭価格や在庫は取得していません。</p>'
+            '<p>計算例（実売価格ではありません）：同じダブルで30m×12ロールが360円なら10mあたり10円、'
+            '50m×12ロールが540円なら10mあたり9円です。後者の単価は低い一方、前者の支払総額は低くなります。</p>'
+            '</section>'
+        )
     extra = '<a data-conversion-source="product_guide" href="../../guides/attack-zero-price/">アタックZEROはどこが安い？</a>' if category_id == 'laundry' else ''
     quick_links = (
         '<nav class="purchase-links" aria-label="洗剤の比較方法を選ぶ">'
@@ -209,8 +224,10 @@ def price_answer(category_id, data):
             f'<nav class="purchase-links" aria-label="{esc(name)}の買い先と単価を比較">'
             '<a href="../../#exact-store-compare">店頭で見た税込価格を入力して、楽天の同一商品と比べる</a>'
             f'<a href="#{category_id}">掲載商品の送料込み単価と支払総額を見る ↓</a>'
-            '<a href="../../products/">商品名から楽天の販売候補を探す</a>'
-            '</nav>'
+            + ('<a href="../../products/">商品名から楽天・Yahoo!の比較候補を探す</a>'
+               if category_id == 'toilet-paper' else
+               '<a href="../../products/">商品名から楽天の販売候補を探す</a>')
+            + '</nav>'
             '<p class="purchase-note">店頭価格はご自身で入力します。'
             '同一商品と確認できない場合は比較結果を出しません。'
             '店舗別の最安順位を示す機能ではありません。</p>'

@@ -396,6 +396,10 @@ def seo_section(category_id: str, name: str, alias: str, label: str) -> str:
         comparison_intro = (f'楽天の単価ランキングでは送料込みの商品を<strong>{safe_label}あたり</strong>で比較します。'
                             '楽天・Yahoo!の横断比較では、同一商品・同じ容量と販売個数で送料込み価格を確認できた候補の支払総額を比べます。'
                             '店頭価格を比較したい場合は、ご自身で入力した税込価格を楽天の同一商品と比較できます。店頭価格や在庫の自動取得はしていません。')
+    if category_id == "toilet-paper":
+        comparison_intro = (f'楽天の単価ランキングでは送料込みの商品を<strong>{safe_label}あたり</strong>で比較します。'
+                            '楽天・Yahoo!の横断比較では同一商品で重ね数・1ロールの長さ・販売個数が一致し、送料込み価格を確認できた候補だけを比較します。'
+                            '店頭価格は手入力で楽天の同一商品と比較できます。店頭価格や在庫は自動取得していません。')
     return f"""
 <section class="category-seo-guide" id="compare-guide">
   <h2>{heading}</h2>
@@ -406,7 +410,7 @@ def seo_section(category_id: str, name: str, alias: str, label: str) -> str:
     <li><strong>送料込みを優先：</strong>表示価格だけ安く見える送料別商品を避けて比較</li>
     <li><strong>毎朝更新：</strong>取得できた楽天市場の商品情報をもとに安い順を更新</li>
   </ul>
-  <a class="category-search-cta" href="../../products/?q={q}">商品名を指定して楽天の送料込み価格を検索 →</a>
+  <a class="category-search-cta" href="../../products/?q={q}">{"商品名を指定して楽天・Yahoo!の比較候補を検索" if category_id == "toilet-paper" else "商品名を指定して楽天の送料込み価格を検索"} →</a>
   {relevant_water_cost_route(category_id)}
   {garbage_bag_purchase_guide(category_id)}
 </section>

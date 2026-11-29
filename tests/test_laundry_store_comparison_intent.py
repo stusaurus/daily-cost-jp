@@ -37,6 +37,20 @@ class StoreComparisonIntentTests(unittest.TestCase):
             self.assertIn("店頭価格や在庫の自動取得はしていません", result)
         self.assertNotIn("楽天・Yahoo!の横断比較", seo_section("tissue", "ティッシュ", "ティッシュ", "100組"))
 
+    def test_toilet_paper_scope_and_ten_metre_formula(self):
+        from improve_category_seo import seo_section
+        with patch.object(pages, "filter_items", return_value=[]):
+            result = pages.price_answer("toilet-paper", {"items": []})
+        for label in ("楽天の単価ランキング：", "楽天・Yahoo!の送料込み比較：", "店頭価格の手入力比較："):
+            self.assertIn(label, result)
+        self.assertIn("支払総額 ÷（1ロールの長さ × ロール数）× 10", result)
+        self.assertIn("計算例（実売価格ではありません）", result)
+        self.assertIn("店頭価格や在庫は取得していません", result)
+        self.assertIn('href="../../products/">商品名から楽天・Yahoo!の比較候補', result)
+        seo = seo_section("toilet-paper", "トイレットペーパー", "トイレットペーパー", "シングル・ダブル別の10m")
+        self.assertIn("重ね数・1ロールの長さ・販売個数が一致", seo)
+        self.assertIn("商品名を指定して楽天・Yahoo!の比較候補を検索", seo)
+
     def test_other_categories_do_not_get_laundry_guidance(self):
         with patch.object(pages, "filter_items", return_value=[]):
             result = pages.price_answer("tissue", {"items": []})
