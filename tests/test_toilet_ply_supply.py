@@ -48,6 +48,24 @@ class PermanentToiletSupplyTests(unittest.TestCase):
         self.assertIsNone(toilet_ply_length(ambiguous))
         self.assertIsNone(comparison_unit("toilet-paper", ambiguous))
 
+    def test_compact_length_times_roll_count_keeps_dimensions(self):
+        from sale_quantity import normalize, parse_sale_quantity
+        row = offer("シングル", 100, 1200, 1)
+        row["name"] = "トイレットペーパー シングル 100m×12ロール"
+        self.assertEqual(toilet_ply_length(row), ("シングル", 100.0))
+        self.assertEqual(comparison_unit("toilet-paper", row), ("シングル10m", 10.0))
+        self.assertEqual(parse_sale_quantity(row["name"])["total_count"], 12)
+        multi = row["name"] + "×6パック"
+        self.assertEqual(parse_sale_quantity(multi)["total_count"], 72)
+        self.assertEqual(parse_sale_quantity(multi)["outer_count"], 6)
+        for title in (row["name"] + " 120m", row["name"] + " ダブル",
+                      "トイレットペーパー シングル 100ml×12ロール",
+                      "トイレットペーパー シングル 100mm×12ロール",
+                      "トイレットペーパー シングル 100m×12"):
+            self.assertIsNone(toilet_ply_length({"name": title}), title)
+        self.assertEqual(normalize("100ml×12本"), "100mlx12本")
+        self.assertEqual(normalize("ABC100m×12ロール"), "ABC100mx12ロール")
+
     def test_ambiguous_and_wrong_shipping_are_not_reinstated(self):
         ambiguous = offer("ダブル", 30, 1000, 1)
         ambiguous["name"] = "トイレットペーパー ダブル 12ロール 長さ未確認"

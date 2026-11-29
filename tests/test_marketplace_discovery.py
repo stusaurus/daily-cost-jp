@@ -221,6 +221,24 @@ class AutomaticDiscovery(unittest.TestCase):
         self.assertIsNone(package_profile("dish", listing() | {
             "name": "ペット用食器洗剤 詰め替え用 400ml", "metric": "100ml"}))
 
+    def test_toilet_compact_length_pack_and_identity(self):
+        from marketplace_discovery import comparable_names
+        from marketplace_offers import package_quantity
+        title = "ネピネピ トイレットペーパー シングル 2倍巻 100m×12ロール"
+        row = listing() | {"name": title, "metric": "roll", "jan": "4901121209920"}
+        profile = package_profile("toilet-paper", row)
+        self.assertIsNotNone(profile)
+        self.assertEqual((profile.roll_length_m, profile.amount), (100, 12))
+        spaced = title.replace("100m×12", "100m 12")
+        self.assertEqual(package_quantity("toilet-paper", title, profile), 1)
+        self.assertEqual(package_quantity("toilet-paper", spaced, profile), 1)
+        self.assertTrue(comparable_names(title, spaced, profile.jan, "", "toilet-paper"))
+        self.assertEqual(package_quantity("toilet-paper", title + "×6パック", profile), 6)
+        self.assertIsNone(package_quantity("toilet-paper", title.replace("100m", "75m"), profile))
+        self.assertIsNone(package_quantity("toilet-paper", title.replace("12ロール", "8ロール"), profile))
+        self.assertFalse(comparable_names(title, title.replace("シングル", "ダブル"), profile.jan, "", "toilet-paper"))
+        self.assertFalse(comparable_names(title, title + " 香り付き", profile.jan, "", "toilet-paper"))
+
     def test_structured_jan_field_requires_one_current_catalog_number(self):
         caption = f"<table><tr><th>JANコード</th><td>{JAN}</td></tr></table>"
         self.assertEqual(source_evidence(source(itemCaption=caption), listing())["jan"], JAN)
