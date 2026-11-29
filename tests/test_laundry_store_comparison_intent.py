@@ -17,6 +17,25 @@ class StoreComparisonIntentTests(unittest.TestCase):
         self.assertIn("店頭価格や在庫は取得していません", result)
         self.assertIn("店舗別の最安順位は表示できません", result)
         self.assertNotIn("実店舗ランキング1位", result)
+        self.assertNotIn("このページは楽天の取得済み商品を比較しています", result)
+        self.assertIn("楽天の単価ランキング：", result)
+        self.assertIn("楽天・Yahoo!の送料込み比較：", result)
+        self.assertIn("同じ容量・販売個数で両モールの送料込み価格を確認できた商品だけ", result)
+        self.assertIn("掲載がある場合", result)
+        self.assertIn("店頭価格の手入力比較：", result)
+        self.assertIn('href="#laundry">楽天の単価ランキング', result)
+        self.assertIn('href="../../products/">商品名から楽天・Yahoo!の比較候補', result)
+        self.assertIn('href="../../#exact-store-compare"', result)
+
+    def test_seo_guide_distinguishes_ranking_marketplace_and_manual_store(self):
+        from improve_category_seo import seo_section
+        for unit in ("100g", "100ml"):
+            result = seo_section("laundry", "洗濯洗剤", "洗濯洗剤", unit)
+            self.assertIn(f"<strong>{unit}あたり</strong>", result)
+            self.assertIn("楽天・Yahoo!の横断比較", result)
+            self.assertIn("ご自身で入力した税込価格", result)
+            self.assertIn("店頭価格や在庫の自動取得はしていません", result)
+        self.assertNotIn("楽天・Yahoo!の横断比較", seo_section("tissue", "ティッシュ", "ティッシュ", "100組"))
 
     def test_other_categories_do_not_get_laundry_guidance(self):
         with patch.object(pages, "filter_items", return_value=[]):
