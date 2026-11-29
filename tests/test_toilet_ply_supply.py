@@ -58,7 +58,16 @@ class PermanentToiletSupplyTests(unittest.TestCase):
         multi = row["name"] + "×6パック"
         self.assertEqual(parse_sale_quantity(multi)["total_count"], 72)
         self.assertEqual(parse_sale_quantity(multi)["outer_count"], 6)
-        for title in (row["name"] + " 120m", row["name"] + " ダブル",
+        for title, ply, length, rolls in (
+            ("シングル １００ｍ×１２ロール×６パック", "シングル", 100, 72),
+            ("ダブル 75m✕8ロール", "ダブル", 75, 8),
+            ("シングル 100M*12ロール", "シングル", 100, 12),
+            ("ダブル 37.5m×8ロール", "ダブル", 37.5, 8),
+        ):
+            self.assertEqual(toilet_ply_length({"name": title}), (ply, length), title)
+            self.assertEqual(parse_sale_quantity(title)["total_count"], rolls, title)
+        for title in (row["name"] + " 120m×6ロール", row["name"] + " ダブル",
+                      "トイレットペーパー シングル 0m×12ロール",
                       "トイレットペーパー シングル 100ml×12ロール",
                       "トイレットペーパー シングル 100mm×12ロール",
                       "トイレットペーパー シングル 100m×12"):
