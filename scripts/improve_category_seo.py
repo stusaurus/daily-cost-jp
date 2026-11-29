@@ -391,10 +391,15 @@ def seo_section(category_id: str, name: str, alias: str, label: str) -> str:
     heading = html.escape(target.get("heading", f"{name}はどこが安い？比較するときのポイント"))
     intent_note = render_search_copy(target.get("intent_note", ""), label)
     intent_html = f'<p class="search-intent-note">{html.escape(intent_note)}</p>' if intent_note else ""
+    comparison_intro = f'{safe_alias}は、商品価格だけでは容量や個数の違いで安さを判断しにくいため、このページでは楽天市場で送料込みと確認できた商品を<strong>{safe_label}あたり</strong>にそろえて価格比較しています。'
+    if category_id == "laundry":
+        comparison_intro = (f'楽天の単価ランキングでは送料込みの商品を<strong>{safe_label}あたり</strong>で比較します。'
+                            '楽天・Yahoo!の横断比較では、同一商品・同じ容量と販売個数で送料込み価格を確認できた候補の支払総額を比べます。'
+                            '店頭価格を比較したい場合は、ご自身で入力した税込価格を楽天の同一商品と比較できます。店頭価格や在庫の自動取得はしていません。')
     return f"""
 <section class="category-seo-guide" id="compare-guide">
   <h2>{heading}</h2>
-  <p>{safe_alias}は、商品価格だけでは容量や個数の違いで安さを判断しにくいため、このページでは楽天市場で送料込みと確認できた商品を<strong>{safe_label}あたり</strong>にそろえて価格比較しています。</p>
+  <p>{comparison_intro}</p>
   {intent_html}
   <ul>
     <li><strong>単価で比較：</strong>容量違い・まとめ買いでも{safe_label}あたりに換算</li>
