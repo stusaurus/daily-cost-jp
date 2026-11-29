@@ -85,6 +85,21 @@ if(require.main===module)(async()=>{
      await page.goBack({waitUntil:'domcontentloaded'});
    }
    if(cid==='toilet-paper'){
+     const scope=page.locator('.store-comparison-method');
+     for(const label of ['楽天の単価ランキング：','楽天・Yahoo!の送料込み比較：','店頭価格の手入力比較：']){
+       assert(await scope.getByText(label,{exact:true}).isVisible(),`missing ${label} at ${width}`);
+     }
+     assert((await scope.innerText()).includes('計算例（実売価格ではありません）'));
+     const nav=page.getByRole('navigation',{name:'トイレットペーパーの買い先と単価を比較'});
+     assert.equal(await nav.locator('a[href="../../products/"]').innerText(),'商品名から楽天・Yahoo!の比較候補を探す');
+     const marketplace=page.locator('#marketplace-comparison');
+     const marketplaceNav=page.locator('#marketplace-navigation a[href="#marketplace-comparison"]');
+     assert.equal(await marketplaceNav.count(),await marketplace.count());
+     if(await marketplace.count()){
+       await marketplaceNav.click();
+       assert.equal(new URL(page.url()).hash,'#marketplace-comparison');
+       assert(await marketplace.isVisible());
+     }
      const groups=catalog.categories['toilet-paper'].toilet_ply_groups;
      assert(groups&&Array.isArray(groups.single)&&Array.isArray(groups.double),
        'both toilet-paper ply groups must exist in generated catalog');
