@@ -148,7 +148,12 @@ def package_quantity(category, title, product, *, directory_name=False):
     if product.roll_length_m:
         text = re.sub(r"(?<=m)x(?=\s*\d+\s*ロール)", " x ", text)
         dimensions = toilet_ply_length({"name": text})
-        if not dimensions or dimensions[1] != product.roll_length_m:
+        # Curated and discovered roll profiles both identify the ply in
+        # their label. Check it independently of later title identity checks.
+        expected_ply = [ply for ply in ("シングル", "ダブル")
+                        if ply in normalize(product.label)]
+        if (not dimensions or dimensions[1] != product.roll_length_m
+                or len(expected_ply) != 1 or dimensions[0] != expected_ply[0]):
             return None
         text = re.sub(rf"(?<![\d.]){product.roll_length_m}\s*m\s*x\s*(?=\d+\s*ロール)", "", text)
     if product.tissue_pairs:

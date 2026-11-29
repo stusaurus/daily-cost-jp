@@ -236,6 +236,9 @@ class AutomaticDiscovery(unittest.TestCase):
         self.assertEqual(package_quantity("toilet-paper", title + "×6パック", profile), 6)
         self.assertIsNone(package_quantity("toilet-paper", title.replace("100m", "75m"), profile))
         self.assertIsNone(package_quantity("toilet-paper", title.replace("12ロール", "8ロール"), profile))
+        self.assertIsNone(package_quantity("toilet-paper", title.replace("シングル", "ダブル"), profile))
+        self.assertIsNone(package_quantity("toilet-paper", title.replace("シングル", ""), profile))
+        self.assertIsNone(package_quantity("toilet-paper", title + " ダブル", profile))
         self.assertFalse(comparable_names(title, title.replace("シングル", "ダブル"), profile.jan, "", "toilet-paper"))
         self.assertFalse(comparable_names(title, title + " 香り付き", profile.jan, "", "toilet-paper"))
 
