@@ -52,6 +52,19 @@ if(require.main===module)(async()=>{
      assert.equal(await nav.locator('a').count(),4);
      assert.equal(await nav.locator('a').first().getAttribute('href'),'../../#exact-store-compare');
      assert.equal(await nav.locator('a').nth(2).getAttribute('href'),'../../products/');
+     const scope=page.locator('.store-comparison-method');
+     for(const label of ['楽天の単価ランキング：','楽天・Yahoo!の送料込み比較：','店頭価格の手入力比較：']){
+       assert(await scope.getByText(label,{exact:true}).isVisible(),`missing ${label} at ${width}`);
+     }
+     assert((await scope.innerText()).includes('店頭価格や在庫は取得していません'));
+     const marketplace=page.locator('#marketplace-comparison');
+     const marketplaceNav=page.locator('#marketplace-navigation a[href="#marketplace-comparison"]');
+     assert.equal(await marketplaceNav.count(),await marketplace.count(),'marketplace link and section mismatch');
+     if(await marketplace.count()){
+       await marketplaceNav.click();
+       assert.equal(new URL(page.url()).hash,'#marketplace-comparison');
+       assert(await marketplace.isVisible());
+     }
      await nav.scrollIntoViewIfNeeded();
      await page.screenshot({path:`qa-search/laundry-intent-entry-${width}.png`,fullPage:false});
      await nav.locator('a[href="../../#exact-store-compare"]').click();
@@ -63,6 +76,10 @@ if(require.main===module)(async()=>{
      await page.goBack({waitUntil:'domcontentloaded'});
      await nav.locator('a[href="#laundry"]').click();
      assert.equal(new URL(page.url()).hash,'#laundry');
+     assert.equal(await page.locator('section.category-section#laundry').count(),1);
+     await nav.locator('a[href="../../products/"]').click();
+     assert(new URL(page.url()).pathname.endsWith('/products/'));
+     await page.goBack({waitUntil:'domcontentloaded'});
      await nav.locator('a[href="../../tools/laundry-cost-per-wash/"]').click();
      assert(new URL(page.url()).pathname.endsWith('/tools/laundry-cost-per-wash/'));
      await page.goBack({waitUntil:'domcontentloaded'});
