@@ -18,6 +18,29 @@ from yahoo_shopping import YahooUnavailable, safe_url
 # One request per distinct JAN. The established profiles always run first.
 PER_CATEGORY = 24
 BUILD_BUDGET = 300
+# CI-only, deliberately bounded evidence for currently sparse categories.
+REVIEW_CATEGORIES = {"toilet-paper", "tissue", "coffee", "kitchen-paper", "cotton-swab"}
+REVIEW_PER_CATEGORY = 4
+REVIEW_PER_JAN = 2
+
+def review_text(value):
+    """Only public product-title metadata; omit URL-like or contact text."""
+    if not isinstance(value, str) or re.search(r"https?\s*:|www\.|@|://", normalize(value), re.I):
+        return ""
+    value = " ".join("".join(c if c.isprintable() else " " for c in value).split())
+    return value if len(value) <= 180 else value[:177] + "..."
+
+
+def review_sample(category, row, profile, count, name, brand):
+    return {"category": category, "jan": profile.jan,
+            "rakuten_title": review_text(row["name"]), "yahoo_title": review_text(name),
+            "master_title": review_text(row.get("master_name")),
+            "master_brand": review_text(row.get("master_brand")),
+            "master_maker": review_text(row.get("master_maker")),
+            "yahoo_brand": review_text(brand.get("name") if isinstance(brand, dict) else ""),
+            "pack": count, "amount": profile.amount, "unit": profile.unit,
+            "roll_length_m": profile.roll_length_m}
+
 GTIN = re.compile(r"(?<!\d)\d{13}(?!\d)")
 CAPTION_JAN = re.compile(r"(?:jan(?:コード|番号)?|バーコード)\s*[】):：/／]?\s*[:：]?\s*(\d{13})(?!\d)", re.I)
 # Retailer specifications sometimes separate the JAN label and value with table cells.
@@ -188,7 +211,7 @@ def candidates(category, rows, profiles, report):
         -max(row.get("review_count", 0) for row, _, _ in entries), entries[0][1].jan))
 
 
-def compare_jan(category, entries, hits, client, report):
+def compare_jan(category, entries, hits, client, report, *, review_samples=None):
     matched = defaultdict(list)
     for row, profile, (count, rakuten) in entries:
         for hit in hits:
@@ -207,6 +230,10 @@ def compare_jan(category, entries, hits, client, report):
                                      brand.get("name") if isinstance(brand, dict) else "", category)
                     and not master_identity(row, name, profile, category)):
                 report["reasons"]["variant_needs_review"] += 1
+                if review_samples is not None and len(review_samples) < REVIEW_PER_JAN:
+                    sample = review_sample(category, row, profile, count, name, brand)
+                    if sample["rakuten_title"] and sample["yahoo_title"] and sample not in review_samples:
+                        review_samples.append(sample)
                 continue
             result = yahoo_offer(category, hit, profile, client.affiliate_link)
             if not result or result[1].total is None:
@@ -238,7 +265,7 @@ def compare_jan(category, entries, hits, client, report):
     return groups, sources
 
 
-def discover(pool, include, client, budget=BUILD_BUDGET, *, keyword_hits=None):
+def discover(pool, include, client, budget=BUILD_BUDGET, *, keyword_hits=None, review_samples=None):
     reports, queues = {}, {}
     groups = defaultdict(list)
     for category, profiles in include.items():
@@ -280,7 +307,12 @@ def discover(pool, include, client, budget=BUILD_BUDGET, *, keyword_hits=None):
                 if not hits:
                     report["reasons"]["no_yahoo_hits"] += 1
                 previous_reviews = report["reasons"]["variant_needs_review"]
-                selected, sources = compare_jan(category, entries, hits, client, report)
+                sample_room = (REVIEW_PER_CATEGORY - sum(s["category"] == category for s in review_samples)
+                               if review_samples is not None and category in REVIEW_CATEGORIES else 0)
+                jan_samples = [] if sample_room > 0 else None
+                selected, sources = compare_jan(category, entries, hits, client, report, review_samples=jan_samples)
+                if not selected and jan_samples:
+                    review_samples.extend(jan_samples[:sample_room])
                 groups[category].extend(selected)
                 outcome = ("matched" if selected else "needs_review" if report["reasons"]["variant_needs_review"] > previous_reviews
                            else "no_yahoo_hits" if not hits else "no_match")

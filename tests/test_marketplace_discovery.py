@@ -89,6 +89,48 @@ class AutomaticDiscovery(unittest.TestCase):
         _, bounded = discover({"laundry": [listing()]}, {"laundry": []}, MockYahoo([]), budget=0)
         self.assertEqual(bounded["laundry"]["unmatched_jans"], [])
 
+    def test_review_samples_are_bounded_log_only_and_do_not_change_decisions(self):
+        from types import SimpleNamespace
+        from unittest.mock import Mock, patch
+        from marketplace_discovery import review_text, REVIEW_PER_CATEGORY
+        category = "toilet-paper"
+        queue = []
+        for i in range(5):
+            profile = SimpleNamespace(jan=str(4901121209920 + i), amount=12, unit="ロール",
+                                      roll_length_m=100)
+            row = {"name": "商品A シングル 100m 12ロール", "master_name": "商品A",
+                   "master_brand": "https://example.test/secret", "url": "SECRET-URL"}
+            queue.append([(row, profile, (1, None))])
+        client = Mock()
+        client.search.side_effect = lambda **kw: [
+            {"janCode": kw["jan"], "name": "商品A 香り" + str(i), "url": "SECRET-YAHOO",
+             "description": "SECRET-DESCRIPTION", "brand": {"name": "ブランド"}}
+            for i in range(4)
+        ]
+        with patch("marketplace_discovery.candidates", return_value=queue), \
+                patch("marketplace_discovery.package_quantity", return_value=1), \
+                patch("marketplace_discovery.comparable_names", return_value=False), \
+                patch("marketplace_discovery.master_identity", return_value=False):
+            samples = []
+            groups, reports = discover({}, {category: []}, client, review_samples=samples)
+            self.assertFalse(groups[category])
+            self.assertEqual(client.search.call_count, 5)
+            self.assertEqual(len(samples), REVIEW_PER_CATEGORY)
+            self.assertEqual(len({s["jan"] for s in samples}), 2)
+            self.assertTrue(all(s["master_brand"] == "" for s in samples))
+            self.assertTrue(all(s["pack"] == 1 and s["amount"] == 12 for s in samples))
+            self.assertNotIn("SECRET", str(samples))
+            self.assertNotIn("rakuten_title", str(reports))
+            client.reset_mock()
+            without, without_reports = discover({}, {category: []}, client)
+            self.assertEqual(groups, without)
+            self.assertEqual(reports, without_reports)
+            self.assertEqual(client.search.call_count, 5)
+            client.affiliate_link.assert_not_called()
+        self.assertEqual(review_text("x" * 200), "x" * 177 + "...")
+        self.assertEqual(review_text("contact@example.test"), "")
+        self.assertEqual(review_text("商品A\n商品B"), "商品A 商品B")
+
     def test_unused_global_budget_reaches_candidates_beyond_category_cap(self):
         from types import SimpleNamespace
         from unittest.mock import Mock, patch
