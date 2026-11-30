@@ -422,7 +422,7 @@ def comparison_rows(category, listings, profiles, *, exact_refresh=refresh_exact
     return extra, extra, status
 
 
-def apply(site=Path("site"), *, client=None, now=None, include=PRODUCTS, exact_refresh=refresh_exact):
+def apply(site=Path("site"), *, client=None, now=None, include=PRODUCTS, exact_refresh=refresh_exact, review_samples=None):
     now = now or datetime.now(timezone.utc)
     catalog = json.loads((site / "data.json").read_text(encoding="utf-8"))
     catalog_updated = timestamp(catalog.get("updated_at"))
@@ -515,7 +515,8 @@ def apply(site=Path("site"), *, client=None, now=None, include=PRODUCTS, exact_r
                 consumption["directory"], keyword_hits = extend_current(pool, categories, client)
                 consumption["additional_rakuten_discovery_requests"] = request_count() - initial_requests
             before = client.requests
-            extra_groups, reports = discover(pool, categories, client, keyword_hits=keyword_hits)
+            extra_groups, reports = discover(pool, categories, client, keyword_hits=keyword_hits,
+                                             review_samples=review_samples)
             for category, report in reports.items():
                 entry = diagnostics[category]
                 entry["discovery"] = report
@@ -566,4 +567,7 @@ def apply(site=Path("site"), *, client=None, now=None, include=PRODUCTS, exact_r
 
 
 if __name__ == "__main__":
-    print("Marketplace comparison:", json.dumps(apply(), ensure_ascii=False, sort_keys=True))
+    review_samples = []
+    print("Marketplace comparison:", json.dumps(apply(review_samples=review_samples), ensure_ascii=False, sort_keys=True))
+    # Never put rejected-title samples into public site/marketplace-coverage.json.
+    print("Marketplace name review samples:", json.dumps(review_samples, ensure_ascii=False, sort_keys=True))
