@@ -89,6 +89,19 @@ class AutomaticDiscovery(unittest.TestCase):
         _, bounded = discover({"laundry": [listing()]}, {"laundry": []}, MockYahoo([]), budget=0)
         self.assertEqual(bounded["laundry"]["unmatched_jans"], [])
 
+    def test_coffee_agf_maker_reading_from_review_evidence(self):
+        from marketplace_discovery import comparable_names
+        jan = "4901111087903"
+        left = "味の素AGF(エージーエフ) ちょっと贅沢な珈琲店 レギュラーコーヒー スペシャルブレンド 1000g（粉） 1袋"
+        right = "味の素ＡＧＦ ちょっと贅沢な珈琲店 レギュラーコーヒー スペシャル・ブレンド １０００ｇ（粉） １袋"
+        self.assertTrue(comparable_names(left, right, jan, "AGF", "coffee"))
+        for wrong in (right.replace("スペシャル・ブレンド", "キリマンジャロ・ブレンド"),
+                      right.replace("（粉）", "（豆）"), right + " 無糖",
+                      right.replace("味の素ＡＧＦ", "別メーカーＡＧＦ")):
+            self.assertFalse(comparable_names(left, wrong, jan, "AGF", "coffee"), wrong)
+        self.assertFalse(comparable_names(left, right, jan, "AGF", "laundry"))
+        self.assertFalse(comparable_names(left.replace("エージーエフ", "別製法"), right, jan, "AGF", "coffee"))
+
     def test_review_samples_are_bounded_log_only_and_do_not_change_decisions(self):
         from types import SimpleNamespace
         from unittest.mock import Mock, patch

@@ -144,6 +144,11 @@ def identity_text(name, jan, category=None):
     # Remove only presentation and quantities which are checked independently.
     text = normalize(clean_display_name(name)).lower().replace(jan, "")
     text = REFILL.sub("詰替", text)
+    if category == "coffee":
+        # Actual JAN 4901111087903 review: the maker's reading is
+        # parenthetical, not a blend or preparation variant.
+        # Keep every product-specific word and powder/bean descriptor.
+        text = re.sub(r"^味の素\s*agf\s*\(エージーエフ\)", "味の素agf", text)
     if category == "toothbrush":
         text = re.sub(r"歯ブラシ|ハブラシ|はぶらし", "ハブラシ", text)
     if category == "tissue":
