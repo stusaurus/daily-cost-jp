@@ -259,7 +259,8 @@ def compare_jan(category, entries, hits, client, report, *, review_samples=None)
                     if sample["rakuten_title"] and sample["yahoo_title"] and sample not in review_samples:
                         review_samples.append(sample)
                 continue
-            result = yahoo_offer(category, hit, profile, client.affiliate_link)
+            result = yahoo_offer(category, hit, profile, client.affiliate_link,
+                                 rejection_reasons=report["reasons"])
             if not result or result[1].total is None:
                 report["reasons"]["stock_shipping_price_or_link"] += 1
                 continue

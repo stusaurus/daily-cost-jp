@@ -161,6 +161,18 @@ class AutomaticDiscovery(unittest.TestCase):
             self.assertFalse(verified_cotton_title_alias(wrong, right, jan, "cotton-swab"), wrong)
             self.assertFalse(comparable_names(wrong, right, jan, "", "cotton-swab"), wrong)
 
+    def test_unmatched_jan_reports_specific_purchase_gate_without_offer_payload(self):
+        groups, reports = run([yahoo(name=TITLE, shipping={"code": 3}),
+                               yahoo(name=TITLE, inStock=False)])
+        self.assertFalse(groups["laundry"])
+        report = reports["laundry"]
+        self.assertEqual(report["unmatched_jans"], [{
+            "jan": JAN, "outcome": "no_match", "rakuten_rows": 1, "yahoo_hits": 2,
+            "reasons": {"stock_shipping_price_or_link": 2, "yahoo_free_shipping_unconfirmed": 1,
+                        "yahoo_stock_unconfirmed": 1},
+        }])
+        self.assertEqual(report["sources"], [])
+
     def test_unused_global_budget_reaches_candidates_beyond_category_cap(self):
         from types import SimpleNamespace
         from unittest.mock import Mock, patch

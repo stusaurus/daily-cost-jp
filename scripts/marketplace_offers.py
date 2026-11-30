@@ -284,22 +284,52 @@ def rakuten_offer(category, row, product):
     return count, Offer("rakuten", code, shop, price, shipping, link)
 
 
-def yahoo_offer(category, hit, product, affiliate_link):
+def yahoo_offer(category, hit, product, affiliate_link, *, rejection_reasons=None):
+    # Optional aggregate diagnostics only. Keep admission and totals unchanged.
+    # More than one reason may apply to a single rejected listing.
+    def record(*reasons):
+        if rejection_reasons is not None:
+            for reason in reasons:
+                rejection_reasons[reason] += 1
+
     name = hit.get("name", "")
     if hit.get("janCode") != product.jan or hit.get("inStock") is not True or hit.get("condition") != "new":
+        if hit.get("janCode") != product.jan:
+            record("yahoo_jan_mismatch")
+        if hit.get("inStock") is not True:
+            record("yahoo_stock_unconfirmed")
+        if hit.get("condition") != "new":
+            record("yahoo_new_condition_unconfirmed")
         return None
     if explicit_jans(name) - {product.jan}:
+        record("yahoo_title_jan_conflict")
         return None
     count = package_quantity(category, name, product)
     price, label = hit.get("price"), hit.get("priceLabel")
     seller, shipping_data = hit.get("seller"), hit.get("shipping")
     shop = clean_shop(seller.get("name")) if isinstance(seller, dict) else None
     link = affiliate_link(hit)
-    if (count is None or type(price) is not int or price <= 0 or not isinstance(label, dict)
-            or label.get("taxable") is not True or not shop or not link):
+    failures = []
+    if count is None:
+        failures.append("yahoo_package_unconfirmed")
+    if type(price) is not int or price <= 0:
+        failures.append("yahoo_price_unconfirmed")
+    if not isinstance(label, dict) or label.get("taxable") is not True:
+        failures.append("yahoo_tax_inclusion_unconfirmed")
+    if not shop:
+        failures.append("yahoo_shop_unconfirmed")
+    if not link:
+        failures.append("yahoo_affiliate_link_unconfirmed")
+    if failures:
+        record(*failures)
         return None
     terms = " ".join(str(hit.get(key) or "") for key in ("name", "headLine", "description"))
     shipping = 0 if isinstance(shipping_data, dict) and shipping_data.get("code") == 2 and known_shipping(terms) else None
+    if shipping is None:
+        if not isinstance(shipping_data, dict) or shipping_data.get("code") != 2:
+            record("yahoo_free_shipping_unconfirmed")
+        if not known_shipping(terms):
+            record("yahoo_conditional_shipping_text")
     return count, Offer("yahoo", hit["code"], shop, price, shipping, link)
 
 
