@@ -89,6 +89,23 @@ class AutomaticDiscovery(unittest.TestCase):
         _, bounded = discover({"laundry": [listing()]}, {"laundry": []}, MockYahoo([]), budget=0)
         self.assertEqual(bounded["laundry"]["unmatched_jans"], [])
 
+    def test_verified_cotton_title_alias_is_exact_jan_and_title_only(self):
+        from marketplace_discovery import comparable_names, verified_cotton_title_alias
+        jan = "4976558003885"
+        left = "トリプル抗菌綿棒ごくごくふつう 180本入 綿棒 抗菌 清潔 めんぼう 耳垢 衛生 紙軸 紙パッケージ 紙箱"
+        right = "平和メディク 純正品 トリプル抗菌綿棒ごくごくふつう１８０本入 4976558003885"
+        short = "トリプル抗菌綿棒ごくごくふつう 180本入"
+        self.assertTrue(comparable_names(left, right, jan, "", "cotton-swab"))
+        self.assertTrue(comparable_names(left, short, jan, "", "cotton-swab"))
+        self.assertFalse(verified_cotton_title_alias(left, right, "4976558003922", "cotton-swab"))
+        self.assertFalse(verified_cotton_title_alias(left, right, jan, "tissue"))
+        for wrong in (left.replace("紙軸", "竹軸"), left.replace("紙箱", "プラケース"),
+                      left.replace("ごくごくふつう", "まじでみえる"),
+                      left.replace("180本", "360本"), left + " 個包装",
+                      left + " 詰替用", left + " ×2個"):
+            self.assertFalse(verified_cotton_title_alias(wrong, right, jan, "cotton-swab"), wrong)
+            self.assertFalse(comparable_names(wrong, right, jan, "", "cotton-swab"), wrong)
+
     def test_review_samples_are_bounded_log_only_and_do_not_change_decisions(self):
         from types import SimpleNamespace
         from unittest.mock import Mock, patch
