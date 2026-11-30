@@ -99,6 +99,8 @@ class MarketplaceTest(unittest.TestCase):
         title = "スコッティ フラワーパック 3倍長持ち トイレットペーパー ダブル 75m×12ロール"
         self.assertEqual(package_quantity("toilet-paper", title, roll), 1)
         self.assertIsNone(package_quantity("toilet-paper", title.replace("75m", "50m"), roll))
+        self.assertIsNone(package_quantity("toilet-paper", title.replace("ダブル", "シングル"), roll))
+        self.assertIsNone(package_quantity("toilet-paper", title.replace("ダブル", ""), roll))
         self.assertIsNone(package_quantity("toilet-paper", title + "×2個×3箱", roll))
         self.assertEqual(price_unit("toilet-paper", roll), (10, 75, "10m"))
         tissue = PRODUCTS["tissue"][0]

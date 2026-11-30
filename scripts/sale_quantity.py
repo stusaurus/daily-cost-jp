@@ -13,6 +13,12 @@ def normalize(text: str) -> str:
     text = (unicodedata.normalize("NFKC", str(text or ""))
             .replace("×", "x").replace("✕", "x").replace("*", "x")
             .replace(",", ""))
+    # An explicit roll length followed by a roll count is not a mass or
+    # volume multiplier. Preserve both numbers, but separate the ASCII x
+    # so the length and count parsers can see their respective boundaries.
+    # Do not rewrite ml, mm, arbitrary model numbers or missing roll units.
+    text = re.sub(r"(?<![A-Za-z0-9.])(\d+(?:\.\d+)?\s*m)\s*x\s*(?=\d+\s*ロール)",
+                  r"\1 x ", text, flags=re.I)
     # Equivalent spellings only; do not infer missing units or convert mass to
     # volume. This also lets the existing ambiguity checks see Japanese units.
     units = {'ミリリットル': 'ml', 'リットル': 'L', 'キログラム': 'kg', 'グラム': 'g'}
