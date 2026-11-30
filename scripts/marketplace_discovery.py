@@ -161,7 +161,26 @@ def identity_text(name, jan, category=None):
     return PROMOTIONAL.sub("", text)
 
 
+def verified_cotton_title_alias(left, right, jan, category):
+    # Manufacturer confirms the paper shaft and paper container for this JAN:
+    # https://www.heiwamedic.com/product/cotton_sticks/4976558003885.html
+    # Accept only the complete observed title identities. Never globally
+    # remove material, shape, container, or antibacterial variant words.
+    if category != "cotton-swab" or jan != "4976558003885":
+        return False
+    def key(name):
+        return re.sub(r"\s+", "", normalize(name).lower())
+    known = {
+        key("トリプル抗菌綿棒ごくごくふつう 180本入 綿棒 抗菌 清潔 めんぼう 耳垢 衛生 紙軸 紙パッケージ 紙箱"),
+        key("平和メディク 純正品 トリプル抗菌綿棒ごくごくふつう１８０本入 4976558003885"),
+        key("トリプル抗菌綿棒ごくごくふつう 180本入"),
+    }
+    return key(left) in known and key(right) in known
+
+
 def comparable_names(left, right, jan, brand, category=None):
+    if verified_cotton_title_alias(left, right, jan, category):
+        return True
     first_name, second_name = identity_text(left, jan, category), identity_text(right, jan, category)
     if isinstance(brand, str) and len(brand.strip()) >= 2:
         maker = identity_text(brand, jan)
