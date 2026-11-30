@@ -169,7 +169,7 @@ def verified_cotton_title_alias(left, right, jan, category):
     if category != "cotton-swab" or jan != "4976558003885":
         return False
     def key(name):
-        return re.sub(r"\s+", "", normalize(clean_display_name(name)).lower())
+        return re.sub(r"\s+", "", normalize(name).lower())
     known = {
         key("トリプル抗菌綿棒ごくごくふつう 180本入 綿棒 抗菌 清潔 めんぼう 耳垢 衛生 紙軸 紙パッケージ 紙箱"),
         key("平和メディク 純正品 トリプル抗菌綿棒ごくごくふつう１８０本入 4976558003885"),
