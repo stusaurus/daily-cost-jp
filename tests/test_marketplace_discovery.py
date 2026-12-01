@@ -161,6 +161,31 @@ class AutomaticDiscovery(unittest.TestCase):
             self.assertFalse(verified_cotton_title_alias(wrong, right, jan, "cotton-swab"), wrong)
             self.assertFalse(comparable_names(wrong, right, jan, "", "cotton-swab"), wrong)
 
+    def test_kaunet_joint_product_alias_requires_exact_titles_and_jan(self):
+        from marketplace_discovery import comparable_names, verified_coffee_title_alias
+        jan = "4524722819994"
+        left = "サンパウロコーヒーフーズ 4630-3967 おもてなし用レギュラーコーヒー粉500g"
+        right = "カウネット #おもてなしレギュラーコーヒー(粉) 500g"
+        self.assertTrue(comparable_names(left, right, jan, "", "coffee"))
+        self.assertTrue(comparable_names(right, left, jan, "", "coffee"))
+        self.assertFalse(verified_coffee_title_alias(left, right, jan, "tissue"))
+        self.assertFalse(verified_coffee_title_alias(left, right, "4901111104563", "coffee"))
+        for wrong in (left.replace("500g", "200g"), left.replace("4630-3967", "4630-3950"),
+                      right.replace("(粉)", "(豆)"), right + "×3袋", right + " デカフェ",
+                      right + " 旧仕様", right.replace("カウネット", "別メーカー")):
+            self.assertFalse(verified_coffee_title_alias(left, wrong, jan, "coffee"), wrong)
+        # Name equality deliberately ignores quantities; actual admission checks
+        # dimensions and sale pack separately before comparing names.
+        from marketplace_offers import Product, package_quantity
+        profile = Product(jan, left, 500, "g", (), "")
+        self.assertEqual(package_quantity("coffee", left, profile), 1)
+        self.assertEqual(package_quantity("coffee", right, profile), 1)
+        self.assertIsNone(package_quantity("coffee", left.replace("500g", "200g"), profile))
+        self.assertNotEqual(package_quantity("coffee", right + "×3袋", profile), 1)
+        for wrong in (left.replace("4630-3967", "4630-3950"), right.replace("(粉)", "(豆)"),
+                      right + " デカフェ", right + " 旧仕様", right.replace("カウネット", "別メーカー")):
+            self.assertFalse(comparable_names(left, wrong, jan, "", "coffee"), wrong)
+
     def test_unmatched_jan_reports_specific_purchase_gate_without_offer_payload(self):
         groups, reports = run([yahoo(name=TITLE, shipping={"code": 3}),
                                yahoo(name=TITLE, inStock=False)])
