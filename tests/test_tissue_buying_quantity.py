@@ -47,6 +47,25 @@ class TissueQuantityTests(unittest.TestCase):
         self.assertIsNone(safe_box_count(bulk_offer()))
         self.assertIsNone(choose_small_tissue_offer([bulk_offer()]))
 
+    def test_parenthesized_outer_pack_is_not_a_five_box_offer(self):
+        from product_quality import parsed_quantity
+        for title in (
+            "カミ商事 エルモア ティシュー 200組（5箱入）×12",
+            "ボックスティッシュ 200組 (5箱入り) x 12パック",
+            "ボックスティッシュ 200組 (５箱) × １２",
+            "ボックスティッシュ 200組 (5箱入)×12P",
+        ):
+            with self.subTest(title=title):
+                row = box_offer()
+                row.update(name=title, price=6697, unit_price=1339.4)
+                self.assertIsNone(parsed_quantity("tissue", title))
+                self.assertIsNone(safe_box_count(row))
+                self.assertEqual(filter_items("tissue", [row]), [])
+                self.assertIsNone(choose_small_tissue_offer([row]))
+                self.assertNotIn(row["url"], tissue_size_guide({"small_pack_offer": row}))
+        self.assertEqual(safe_box_count(box_offer()), 5)
+        self.assertEqual(parsed_quantity("tissue", bulk_offer()["name"])["quantity"], 60)
+
     def test_quantity_price_mismatch_not_allowed(self):
         row = box_offer()
         row["price"] = 99
