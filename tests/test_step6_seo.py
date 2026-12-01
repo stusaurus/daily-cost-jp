@@ -179,6 +179,11 @@ class Audit(unittest.TestCase):
         self.assertEqual(status,'OBSERVED_PLAIN_RULES')
         self.assertTrue(p.can_fetch('Googlebot',a.SITE))
         self.assertFalse(p.can_fetch('Googlebot',a.SITE+'private/'))
+        self.assertIsNone(p.can_fetch('Googlebot',a.SITE+'%70rivate/'))
+        self.assertIsNone(p.can_fetch('Googlebot',a.SITE+'日本語/'))
+        row=a.inspect_page(a.SITE+'%70rivate/',{'status':'OBSERVED','http_status':200,'text':'<h1>x</h1>'},p)
+        self.assertIn('ROBOTS_RULES_UNCONFIRMED',row['issues'])
+        self.assertNotIn('ROBOTS_BLOCKED',row['issues'])
         _,p=policy('User-agent: *\nDisallow: /\nUser-agent: Googlebot\nAllow: /\nDisallow: /')
         self.assertTrue(p.can_fetch('Googlebot',a.SITE))
         self.assertEqual(policy('User-agent: *\nDisallow: /*.html
