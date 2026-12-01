@@ -120,11 +120,19 @@ def build_evening_text(payload: dict) -> str:
     return text
 
 
-def main() -> None:
+def main(now: datetime | None = None) -> None:
     # A delayed/failed 19:00 refresh must not silently reuse the morning set.
     # If GitHub starts this scheduled job after midnight, the relevant payload
     # is still the one produced by the previous evening's 19:00 refresh.
-    refresh_time = required_evening_refresh_time()
+    current = (now or datetime.now(JST)).astimezone(JST)
+    refresh_time = required_evening_refresh_time(current)
+    # A scheduled job may arrive the following morning, outside the existing
+    # midnight-to-06:00 grace period. Do not wait for a future refresh or post
+    # yesterday's offers. Keep the original freshness gate for allowed runs.
+    if current < refresh_time + timedelta(minutes=30):
+        print(f"SKIP evening X: outside 19:30–05:59 JST window "
+              f"(now={current.isoformat()}, required_refresh={refresh_time.isoformat()})")
+        return
     payload = buffer.fetch_today_social(
         not_before=refresh_time,
         expected_date=refresh_time.date().isoformat(),
