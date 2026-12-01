@@ -174,6 +174,16 @@ class AutomaticDiscovery(unittest.TestCase):
                       right.replace("(粉)", "(豆)"), right + "×3袋", right + " デカフェ",
                       right + " 旧仕様", right.replace("カウネット", "別メーカー")):
             self.assertFalse(verified_coffee_title_alias(left, wrong, jan, "coffee"), wrong)
+        # Name equality deliberately ignores quantities; actual admission checks
+        # dimensions and sale pack separately before comparing names.
+        from marketplace_offers import Product, package_quantity
+        profile = Product(jan, left, 500, "g", (), "")
+        self.assertEqual(package_quantity("coffee", left, profile), 1)
+        self.assertEqual(package_quantity("coffee", right, profile), 1)
+        self.assertIsNone(package_quantity("coffee", left.replace("500g", "200g"), profile))
+        self.assertNotEqual(package_quantity("coffee", right + "×3袋", profile), 1)
+        for wrong in (left.replace("4630-3967", "4630-3950"), right.replace("(粉)", "(豆)"),
+                      right + " デカフェ", right + " 旧仕様", right.replace("カウネット", "別メーカー")):
             self.assertFalse(comparable_names(left, wrong, jan, "", "coffee"), wrong)
 
     def test_unmatched_jan_reports_specific_purchase_gate_without_offer_payload(self):
