@@ -29,6 +29,37 @@ class EveningXDelayTests(unittest.TestCase):
             datetime(2026, 10, 16, 19, 0, tzinfo=JST),
         )
 
+    def test_delayed_morning_and_early_evening_skip_without_network(self):
+        for hour, minute in ((6, 0), (8, 30), (12, 0), (19, 0), (19, 29)):
+            with (
+                self.subTest(hour=hour, minute=minute),
+                mock.patch.object(evening.buffer, "fetch_today_social") as fetch,
+                mock.patch.object(evening.buffer, "discover_x_channel") as discover,
+                mock.patch.object(evening.buffer, "publish_now") as publish,
+            ):
+                evening.main(datetime(2026, 12, 1, hour, minute, tzinfo=JST))
+                fetch.assert_not_called()
+                discover.assert_not_called()
+                publish.assert_not_called()
+
+    def test_allowed_windows_keep_existing_refresh_and_deduplication(self):
+        for hour, minute, expected_day in ((19, 30, 1), (23, 59, 1), (0, 0, 30), (5, 59, 30)):
+            current = datetime(2026, 12, 1, hour, minute, tzinfo=JST)
+            expected = (datetime(2026, 11, 30, 19, tzinfo=JST) if expected_day == 30
+                        else datetime(2026, 12, 1, 19, tzinfo=JST))
+            with (
+                self.subTest(hour=hour, minute=minute),
+                mock.patch.object(evening.buffer, "fetch_today_social", return_value={}) as fetch,
+                mock.patch.object(evening, "build_evening_text", return_value="post"),
+                mock.patch.object(evening.buffer, "discover_x_channel",
+                                  return_value=("org", "name", {"id": "channel"})),
+                mock.patch.object(evening.buffer, "was_already_posted", return_value=True),
+                mock.patch.object(evening.buffer, "publish_now") as publish,
+            ):
+                evening.main(current)
+                fetch.assert_called_once_with(not_before=expected, expected_date=expected.date().isoformat())
+                publish.assert_not_called()
+
     def test_main_requests_payload_for_refresh_date(self):
         refresh = datetime(2026, 10, 15, 19, 0, tzinfo=JST)
         payload = {"date": "2026-10-15", "items": [{"id": "tissue"}]}
@@ -43,7 +74,7 @@ class EveningXDelayTests(unittest.TestCase):
             ),
             mock.patch.object(evening.buffer, "was_already_posted", return_value=True),
         ):
-            evening.main()
+            evening.main(datetime(2026, 10, 16, 0, 11, tzinfo=JST))
 
         fetch.assert_called_once_with(
             not_before=refresh,
