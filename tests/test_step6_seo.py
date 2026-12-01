@@ -122,6 +122,32 @@ class Audit(unittest.TestCase):
         self.assertIn('INTERNAL_ANCHOR_MISSING',out['pages'][0]['issues'])
         self.assertEqual(out['page_index_status'],'UNCONFIRMED')
 
+    def test_technical_summary_reports_exact_pages_without_html_or_queries(self):
+        technical = {
+            'status': 'REVIEW_OR_UNKNOWN',
+            'discovery': {'sitemap.xml': {'status': 'OBSERVED', 'http_status': 200},
+                          'robots.txt': {'status': 'OBSERVED', 'http_status': 200}},
+            'sitemap_urls': 2, 'issues': [],
+            'pages': [
+                {'path': '/', 'http_status': 200, 'issues': [], 'title': 'not exported'},
+                {'path': '/categories/tissue/', 'http_status': 200,
+                 'issues': ['INTERNAL_ANCHOR_MISSING', 'INTERNAL_ANCHOR_MISSING'],
+                 'title': 'not exported', 'internal_links': [{'url': 'private query'}]},
+            ],
+        }
+        result = a.technical_summary(technical)
+        self.assertEqual(result['review_page_count'], 1)
+        self.assertEqual(result['review_pages'], [
+            {'path': '/categories/tissue/', 'http_status': 200,
+             'issues': ['INTERNAL_ANCHOR_MISSING']},
+        ])
+        self.assertNotIn('not exported', json.dumps(result))
+        self.assertNotIn('private query', json.dumps(result))
+        failed = a.technical_summary(a.audit(lambda u: {'status': 'UNAVAILABLE', 'http_status': None}))
+        self.assertIn('SITEMAP_OR_ROBOTS_UNAVAILABLE_OR_INVALID', failed['issues'])
+        self.assertEqual(failed['review_page_count'], 0)
+        self.assertEqual(failed['status'], 'REVIEW_OR_UNKNOWN')
+
     def test_discovery_api_failure_unknown(self):
         out=a.audit(lambda u:{'status':'UNAVAILABLE','http_status':None})
         self.assertEqual(out['status'],'REVIEW_OR_UNKNOWN')
