@@ -94,6 +94,17 @@ class MarketplaceTest(unittest.TestCase):
         self.assertIsNone(package_quantity("toilet-cleaner", title + " 本体（別容量）", product))
         self.assertIsNone(package_quantity("toilet-cleaner", title.replace("ローズ", "シトラス"), product))
 
+    def test_tissue_abbreviated_outer_pack_is_not_silently_a_single_pack(self):
+        from marketplace_offers import Product
+        profile = Product("4971633004184", "エルモア ティシュー 200組 5箱", 5, "箱", (), "", tissue_pairs=200)
+        title = "エルモア ティッシュペーパー 200組 5箱 12P 58147 ボックスティッシュ ティシュー ペーパー コストコ 箱 日用品 衛生"
+        self.assertIsNone(package_quantity("tissue", title, profile))
+        for suffix in ("5箱12P", "５箱 １２Ｐ", "5箱×12P", "5箱 12p"):
+            self.assertIsNone(package_quantity("tissue", f"エルモア ティシュー 200組 {suffix}", profile))
+        self.assertEqual(package_quantity("tissue", "エルモア ティシュー 200組 5箱", profile), 1)
+        self.assertEqual(package_quantity("tissue", "エルモア ティシュー 200組 5箱×12パック", profile), 12)
+        self.assertEqual(package_quantity("tissue", "エルモア ティシュー 200組 5箱 P5倍", profile), 1)
+
     def test_counted_packs_require_total_length_and_matching_sheet_count(self):
         roll = PRODUCTS["toilet-paper"][0]
         title = "スコッティ フラワーパック 3倍長持ち トイレットペーパー ダブル 75m×12ロール"

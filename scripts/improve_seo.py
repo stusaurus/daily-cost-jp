@@ -24,6 +24,11 @@ def improve_home() -> None:
         '<meta name="description" content="トイレットペーパー、ティッシュ、洗剤、水、コーヒーなどの日用品を、楽天市場の商品情報から単価換算して比較します。">',
         '<meta name="description" content="楽天市場の日用品を1ロール・1箱・100g・100ml・1Lなどの単価で比較。さらに欲しい商品名から、送料込みで確認できた購入候補の最安値をリアルタイム検索できます。">',
     )
+    # Update legacy metadata on regenerated as well as already transformed HTML.
+    html = replace_once(html, "<title>楽天の日用品を送料込みで比較・商品名から最安値検索 | 日用品コスパ比較</title>",
+                        "<title>日用品の価格比較｜楽天・Yahoo!の送料込み総額と単価 | 日用品コスパ比較</title>")
+    html = replace_once(html, '<meta name="description" content="楽天市場の日用品を1ロール・1箱・100g・100ml・1Lなどの単価で比較。さらに欲しい商品名から、送料込みで確認できた購入候補の最安値をリアルタイム検索できます。">',
+                        '<meta name="description" content="洗剤・ティッシュ・トイレットペーパーなど25カテゴリの日用品を単価と送料込み総額で比較。楽天市場とYahoo!ショッピングで同一商品・同じ販売数量を確認できた候補を比べ、商品名やJANコードからも探せます。">')
     html = replace_once(
         html,
         '<p class="lead">楽天市場の日用品を「1個あたり・100gあたり・1Lあたり」で比較。送料込み商品の中から安い順に表示します。</p>',

@@ -313,6 +313,23 @@ def candidate(report, text, sha, now=None):
     return None
 
 
+def technical_summary(technical):
+    """Expose bounded actionable findings, never full HTML or search queries."""
+    pages = technical.get('pages', [])
+    return {
+        'status': technical['status'],
+        'discovery': technical['discovery'],
+        'sitemap_urls': technical['sitemap_urls'],
+        'issues': sorted(set(technical['issues'])),
+        'review_page_count': sum(bool(p.get('issues')) for p in pages),
+        'review_pages': [
+            {'path': p['path'], 'http_status': p['http_status'],
+             'issues': sorted(set(p['issues']))}
+            for p in pages[:MAX_URLS] if p.get('issues')
+        ],
+    }
+
+
 def markdown(report):
     lines = ['# STEP6 自動SEO監査・改善候補', '', '- 状態: ' + report['status'],
              '- ページ単位のインデックス: 未確認。サイトマップの存在は登録完了の証拠ではありません。',
@@ -365,6 +382,7 @@ def main():
         (out/'autonomous-operations.json').write_text(json.dumps(operations,ensure_ascii=False,indent=2))
         (out/'autonomous-operations.md').write_text(ops_markdown(operations))
     print('STEP6:', report['status'], 'technical=', report['technical']['status'])
+    print('STEP6 technical findings: ' + json.dumps(technical_summary(report['technical']), ensure_ascii=True, sort_keys=True))
 
 
 if __name__ == '__main__':
