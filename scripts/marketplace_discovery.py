@@ -183,8 +183,26 @@ def verified_cotton_title_alias(left, right, jan, category):
     return key(left) in known and key(right) in known
 
 
+def verified_coffee_title_alias(left, right, jan, category):
+    # Jointly developed Kaunet / Sao Paulo Coffee item 4630-3967:
+    # https://axel.as-1.co.jp/asone/d/65-0457-40/
+    # https://store.shopping.yahoo.co.jp/kaumall/46303967.html
+    # Observed in the 2026-12-01 name-review log. Only these full titles,
+    # one JAN and one category; no general maker-name deletion.
+    if category != "coffee" or jan != "4524722819994":
+        return False
+    def key(name):
+        return re.sub(r"\s+", "", normalize(name).lower())
+    known = {
+        key("サンパウロコーヒーフーズ 4630-3967 おもてなし用レギュラーコーヒー粉500g"),
+        key("カウネット #おもてなしレギュラーコーヒー(粉) 500g"),
+    }
+    return key(left) in known and key(right) in known
+
+
 def comparable_names(left, right, jan, brand, category=None):
-    if verified_cotton_title_alias(left, right, jan, category):
+    if (verified_cotton_title_alias(left, right, jan, category)
+            or verified_coffee_title_alias(left, right, jan, category)):
         return True
     first_name, second_name = identity_text(left, jan, category), identity_text(right, jan, category)
     if isinstance(brand, str) and len(brand.strip()) >= 2:
