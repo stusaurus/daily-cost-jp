@@ -86,6 +86,8 @@ class PlainRobots:
 
     def can_fetch(self, agent, url):
         path = urlsplit(url).path
+        if self.rules and not re.fullmatch(r'/[A-Za-z0-9/._~-]*', path):
+            return None  # Encoded/non-ASCII paths require Google-equivalent normalization.
         matches = [(len(prefix), allow) for prefix, allow in self.rules
                    if path.startswith(prefix)]
         # Most specific path wins; allow wins equal-length ties.
@@ -170,9 +172,10 @@ def inspect_page(url, response, robots):
     tags = ' '.join(e.get('content', '') for e in soup.select('meta[name=robots],meta[name=googlebot]'))
     if 'noindex' in (tags + ' ' + response.get('x_robots_tag', '')).lower():
         row['issues'].append('UNEXPECTED_NOINDEX')
-    if robots is None:
+    crawl_allowed = robots.can_fetch('Googlebot', url) if robots is not None else None
+    if crawl_allowed is None:
         row['issues'].append('ROBOTS_RULES_UNCONFIRMED')
-    elif not robots.can_fetch('Googlebot', url):
+    elif not crawl_allowed:
         row['issues'].append('ROBOTS_BLOCKED')
     if not row['title'] or not row['description']:
         row['issues'].append('MISSING_TITLE_OR_DESCRIPTION')
