@@ -453,6 +453,12 @@ def safer_parse_count_quantity(title, allowed_units):
     if ambiguous_quantity(title):
         return None
     if allowed_units==COUNT_UNITS['tissue']:
+        # A closing parenthesis can conceal an outer pack from the ordinary
+        # multiplier parser: カミ商事 エルモア ティシュー 200組（5箱入）×12.
+        # Do not fall back to the inner box count. Keep such listings out
+        # until a fully corroborated total is supported.
+        if re.search(r'(?<![\d.])\d+\s*箱(?:入り|入)?\s*\)\s*x\s*\d', text, re.I):
+            return None
         explicit=explicit_tissue_box_total(title)
         if explicit:return explicit
     if allowed_units==COUNT_UNITS['kitchen-paper']:
