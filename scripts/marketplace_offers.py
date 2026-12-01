@@ -157,6 +157,13 @@ def package_quantity(category, title, product, *, directory_name=False):
             return None
         text = re.sub(rf"(?<![\d.]){product.roll_length_m}\s*m\s*x\s*(?=\d+\s*ロール)", "", text)
     if product.tissue_pairs:
+        # Real listing JAN 4971633004184: "5箱 12P 58147" is 60 boxes,
+        # not five. https://www.costco.co.jp/c/Ellemoi-Tissue-200ct-5-boxes-per-case-x-12-pack/p/58147
+        # https://store.shopping.yahoo.co.jp/tokimekiya777/cos02817.html
+        # Do not silently ignore the abbreviated outer pack. Require an
+        # explicit supported pack expression instead of guessing what P means.
+        if re.search(r"(?<![\d.])\d+\s*箱\s*(?:x\s*)?\d+\s*p(?![a-z0-9])", text):
+            return None
         pairs = {int(n) for n in re.findall(r"(\d+)\s*組", text)}
         sheets = {int(n) for n in re.findall(r"(\d+)\s*枚", text)}
         if pairs != {product.tissue_pairs} or sheets - {product.tissue_pairs * 2}:
