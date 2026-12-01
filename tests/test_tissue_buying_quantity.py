@@ -54,6 +54,9 @@ class TissueQuantityTests(unittest.TestCase):
             "ボックスティッシュ 200組 (5箱入り) x 12パック",
             "ボックスティッシュ 200組 (５箱) × １２",
             "ボックスティッシュ 200組 (5箱入)×12P",
+            "ボックスティッシュ 200組 (5箱 入) × 12",
+            "ボックスティッシュ 200組 5箱 12P",
+            "ボックスティッシュ 200組 5箱×12Ｐ",
         ):
             with self.subTest(title=title):
                 row = box_offer()
