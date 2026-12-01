@@ -207,6 +207,29 @@ class MarketplaceTest(unittest.TestCase):
         with self.assertRaisesRegex(YahooUnavailable, "^affiliate_config_format$"):
             affiliate_config("200")
 
+    def test_yahoo_offer_diagnostics_preserve_results_and_report_specific_gates(self):
+        from collections import Counter
+        client = MockYahoo()
+        cases = [
+            (yahoo(), {}),
+            (yahoo(inStock=False), {"yahoo_stock_unconfirmed": 1}),
+            (yahoo(condition="used"), {"yahoo_new_condition_unconfirmed": 1}),
+            (yahoo(price=True, priceLabel=None), {"yahoo_price_unconfirmed": 1, "yahoo_tax_inclusion_unconfirmed": 1}),
+            (yahoo(seller=None), {"yahoo_shop_unconfirmed": 1}),
+            (yahoo(url=YAHOO_URL.replace("sid=100", "sid=300")), {"yahoo_affiliate_link_unconfirmed": 1}),
+            (yahoo(shipping={"code": 3}), {"yahoo_free_shipping_unconfirmed": 1}),
+            (yahoo(description="北海道・沖縄・離島は別途送料が必要です。"), {"yahoo_conditional_shipping_text": 1}),
+            (yahoo(shipping=None, description="北海道・沖縄・離島は別途送料が必要です。"),
+             {"yahoo_free_shipping_unconfirmed": 1, "yahoo_conditional_shipping_text": 1}),
+        ]
+        for hit, expected in cases:
+            with self.subTest(expected=expected):
+                reasons = Counter()
+                normal = yahoo_offer("laundry", hit, PRODUCT, client.affiliate_link)
+                observed = yahoo_offer("laundry", hit, PRODUCT, client.affiliate_link, rejection_reasons=reasons)
+                self.assertEqual(observed, normal)
+                self.assertEqual(dict(reasons), expected)
+
     def test_rank_by_confirmed_total_without_commission(self):
         uncertain = yahoo(price=3000, affiliateRate=100, shipping={"code": 3})
         regional = yahoo(price=3200, description="北海道・沖縄・離島は別途送料が必要です。")
