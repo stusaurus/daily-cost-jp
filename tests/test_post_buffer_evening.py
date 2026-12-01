@@ -31,7 +31,8 @@ class EveningXDelayTests(unittest.TestCase):
 
     def test_delayed_morning_and_early_evening_skip_without_network(self):
         for hour, minute in ((6, 0), (8, 30), (12, 0), (19, 0), (19, 29)):
-            with self.subTest(hour=hour, minute=minute), (
+            with (
+                self.subTest(hour=hour, minute=minute),
                 mock.patch.object(evening.buffer, "fetch_today_social") as fetch,
                 mock.patch.object(evening.buffer, "discover_x_channel") as discover,
                 mock.patch.object(evening.buffer, "publish_now") as publish,
@@ -46,7 +47,8 @@ class EveningXDelayTests(unittest.TestCase):
             current = datetime(2026, 12, 1, hour, minute, tzinfo=JST)
             expected = (datetime(2026, 11, 30, 19, tzinfo=JST) if expected_day == 30
                         else datetime(2026, 12, 1, 19, tzinfo=JST))
-            with self.subTest(hour=hour, minute=minute), (
+            with (
+                self.subTest(hour=hour, minute=minute),
                 mock.patch.object(evening.buffer, "fetch_today_social", return_value={}) as fetch,
                 mock.patch.object(evening, "build_evening_text", return_value="post"),
                 mock.patch.object(evening.buffer, "discover_x_channel",
