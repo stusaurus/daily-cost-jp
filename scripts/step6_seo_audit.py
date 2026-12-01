@@ -12,7 +12,6 @@ from pathlib import Path
 from urllib.parse import urljoin, urlsplit, unquote
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 from urllib.error import HTTPError
-from urllib.robotparser import RobotFileParser
 from bs4 import BeautifulSoup
 from autonomous_operations_triage import SITE, good_path, read_optional
 from step6_seo_content import REGISTRY, TARGET, policy, recipe, repair
@@ -21,6 +20,7 @@ SOURCE = 'daily-cost STEP6 SEO audit v1'
 MAX_URLS = 100
 MAX_BYTES = 2_000_000
 NS = '{http://www.sitemaps.org/schemas/sitemap/0.9}'
+ROOT_ROBOTS = urljoin(SITE, '/robots.txt')
 
 
 def digest(value):
@@ -45,7 +45,7 @@ class NoRedirect(HTTPRedirectHandler):
 
 
 def fetch(url):
-    if not safe_url(url):
+    if not safe_url(url) and url != ROOT_ROBOTS:
         raise ValueError('Out-of-scope audit URL')
     try:
         with build_opener(NoRedirect()).open(Request(url, headers={
@@ -79,6 +79,66 @@ def sitemap_urls(text):
     return urls
 
 
+class PlainRobots:
+    """Conservative subset of Google rules; complex syntax stays unconfirmed."""
+    def __init__(self, rules):
+        self.rules = rules
+
+    def can_fetch(self, agent, url):
+        path = urlsplit(url).path
+        matches = [(len(prefix), allow) for prefix, allow in self.rules
+                   if path.startswith(prefix)]
+        # Most specific path wins; allow wins equal-length ties.
+        return max(matches, default=(0, True))[1]
+
+
+def root_robots_policy(response):
+    code = response.get('http_status')
+    if type(code) is int and 400 <= code < 500 and code != 429:
+        return 'NO_FILE_4XX', PlainRobots([])
+    if response.get('status') != 'OBSERVED' or code != 200:
+        return 'UNCONFIRMED', None
+    text = response.get('text', '')
+    if not isinstance(text, str) or len(text.encode('utf-8')) > 500 * 1024:
+        return 'UNCONFIRMED', None
+    groups = []
+    agents, rules = [], []
+    saw_rule = False
+    for raw in text.lstrip('\ufeff').splitlines():
+        line = raw.split('#', 1)[0].strip()
+        if not line:
+            continue
+        if ':' not in line:
+            return 'UNCONFIRMED', None
+        field, value = (v.strip() for v in line.split(':', 1))
+        field = field.lower()
+        if field == 'user-agent':
+            if saw_rule:
+                groups.append((agents, rules))
+                agents, rules, saw_rule = [], [], False
+            if value.lower() not in ('*', 'googlebot'):
+                return 'UNCONFIRMED', None
+            agents.append(value.lower())
+        elif field in ('allow', 'disallow'):
+            saw_rule = True
+            if not agents:
+                return 'UNCONFIRMED', None
+            if not value:
+                continue
+            if not re.fullmatch(r'/[A-Za-z0-9/._~-]*', value):
+                return 'UNCONFIRMED', None
+            rules.append((value, field == 'allow'))
+        elif field not in ('sitemap', 'crawl-delay'):
+            return 'UNCONFIRMED', None
+    if agents:
+        groups.append((agents, rules))
+    specific = any('googlebot' in agents for agents, _ in groups)
+    target = 'googlebot' if specific else '*'
+    return 'OBSERVED_PLAIN_RULES', PlainRobots([
+        rule for agents, rules in groups if target in agents for rule in rules
+    ])
+
+
 def inspect_page(url, response, robots):
     path = '/' + url[len(SITE):]
     row = {'path': path, 'http_status': response.get('http_status'),
@@ -110,7 +170,9 @@ def inspect_page(url, response, robots):
     tags = ' '.join(e.get('content', '') for e in soup.select('meta[name=robots],meta[name=googlebot]'))
     if 'noindex' in (tags + ' ' + response.get('x_robots_tag', '')).lower():
         row['issues'].append('UNEXPECTED_NOINDEX')
-    if not robots.can_fetch('Googlebot', url):
+    if robots is None:
+        row['issues'].append('ROBOTS_RULES_UNCONFIRMED')
+    elif not robots.can_fetch('Googlebot', url):
         row['issues'].append('ROBOTS_BLOCKED')
     if not row['title'] or not row['description']:
         row['issues'].append('MISSING_TITLE_OR_DESCRIPTION')
@@ -135,19 +197,21 @@ def inspect_page(url, response, robots):
 
 
 def audit(get=fetch):
-    discovery = {n: get(SITE + n) for n in ('sitemap.xml', 'robots.txt')}
+    discovery = {'sitemap.xml': get(SITE + 'sitemap.xml'),
+                 'robots.txt': get(ROOT_ROBOTS)}
     errors = []
     urls = []
     try:
-        if any(r.get('status') != 'OBSERVED' or r.get('http_status') != 200 for r in discovery.values()):
-            raise ValueError('Discovery HTTP failure')
+        if discovery['sitemap.xml'].get('status') != 'OBSERVED' or discovery['sitemap.xml'].get('http_status') != 200:
+            raise ValueError('Sitemap HTTP failure')
         urls = sitemap_urls(discovery['sitemap.xml']['text'])
     except (ValueError, KeyError, ET.ParseError):
-        errors.append('SITEMAP_OR_ROBOTS_UNAVAILABLE_OR_INVALID')
-    robots = RobotFileParser()
-    robots.parse(discovery['robots.txt'].get('text', '').splitlines())
-    if 'Sitemap: ' + SITE + 'sitemap.xml' not in discovery['robots.txt'].get('text', '').splitlines():
-        errors.append('ROBOTS_SITEMAP_MISMATCH')
+        errors.append('SITEMAP_UNAVAILABLE_OR_INVALID')
+    robots_status, robots = root_robots_policy(discovery['robots.txt'])
+    if robots is None:
+        errors.append('ROBOTS_RULES_UNCONFIRMED')
+    # Sitemap discovery via GSC or other paths is valid; no robots declaration
+    # is not itself evidence of a crawl restriction.
     with ThreadPoolExecutor(max_workers=6) as pool:
         pages = list(pool.map(lambda u: inspect_page(u, get(u), robots), urls))
     by_url = {SITE + p['path'][1:]: p for p in pages}
@@ -183,6 +247,7 @@ def audit(get=fetch):
     return {'status': 'PASS' if pages and not errors and all(p['status'] == 'PASS' for p in pages) else 'REVIEW_OR_UNKNOWN',
             'discovery': {n: {k: r.get(k) for k in ('status', 'http_status')} for n, r in discovery.items()},
             'sitemap_urls': len(urls), 'issues': errors, 'pages': pages,
+            'robots_policy_status': robots_status, 'robots_scope_url': ROOT_ROBOTS,
             'lastmod_policy': 'OMIT_WITHOUT_VERIFIED_SIGNIFICANT_CHANGE_HISTORY',
             'published_lastmod_present': '<lastmod>' in discovery['sitemap.xml'].get('text', ''),
             'page_index_status': 'UNCONFIRMED', 'mobile_visual_status': 'SEPARATE_BROWSER_QA_REQUIRED',
@@ -320,6 +385,8 @@ def technical_summary(technical):
         'status': technical['status'],
         'discovery': technical['discovery'],
         'sitemap_urls': technical['sitemap_urls'],
+        'robots_policy_status': technical.get('robots_policy_status', 'UNCONFIRMED'),
+        'robots_scope_url': technical.get('robots_scope_url', ROOT_ROBOTS),
         'issues': sorted(set(technical['issues'])),
         'review_page_count': sum(bool(p.get('issues')) for p in pages),
         'review_pages': [
