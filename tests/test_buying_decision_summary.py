@@ -31,6 +31,25 @@ class SummaryTests(unittest.TestCase):
    path.write_text(original.replace(target,''))
    build(site);self.assertEqual(BeautifulSoup(path.read_text(),'html.parser').select_one('main > *')['id'],'buying-decisions')
 
+ def test_toilet_tradeoffs_explicitly_label_each_ply(self):
+  from comparison_units import comparison_unit, quantity_label
+  cid='toilet-paper';items=[];cards=[]
+  for ply,small,bulk in [('ダブル', (12, 75, 163), (96, 30, 42)), ('シングル', (12, 100, 100), (48, 150, 90))]:
+   for qty,length,price_per_roll in (small,bulk):
+    n=len(items)+1
+    p=offer(cid,qty,'roll',unit_price=price_per_roll,suffix=str(n),title=f'トイレットペーパー {ply} {length}m {qty}ロール')
+    items.append(p)
+    unit,value=comparison_unit(cid,p)
+    cards.append(f'<article class="product-card" id="{cid}-rank-{n}"><span class="lab-price-value">¥{value:.2f}</span><span class="lab-price-unit">／{unit}</span><p class="purchase-summary">{quantity_label(p)}</p><a class="buy-button" href="{p["url"]}" data-shipping-price="{p["price"]}"></a></article>')
+  doc=BeautifulSoup(render(''.join(cards),{'items':items},cid),'html.parser')
+  self.assertEqual([r.th.get_text() for r in doc.select('tbody tr')],['ダブル・支払総額を抑える','ダブル・単価を抑える','シングル・支払総額を抑える','シングル・単価を抑える'])
+  notes=[n.get_text() for n in doc.select('.decision-insight')]
+  self.assertEqual(len(notes),2)
+  self.assertTrue(notes[0].startswith('ダブル10m：'))
+  self.assertTrue(notes[1].startswith('シングル10m：'))
+  self.assertIn('¥2,076',notes[0]);self.assertIn('¥3,120',notes[1])
+  self.assertEqual([r['data-decision-target'] for r in doc.select('tbody tr')],[cid+'-rank-1',cid+'-rank-2',cid+'-rank-3',cid+'-rank-4'])
+
  def test_tradeoff_preserves_quantity_and_links_and_rejects_unknown_shipping(self):
   def card(i,p,u):return f'<article class="product-card" id="laundry-rank-{i}"><span class="lab-price-value">¥{u}</span><span class="lab-price-unit">／100g</span><p class="purchase-summary">{i}袋</p><a class="buy-button" href="https://example.com/{i}" data-shipping-price="{p}"></a></article>'
   raw=card(1,500,50)+card(2,1000,25)+card(3,1,1)
