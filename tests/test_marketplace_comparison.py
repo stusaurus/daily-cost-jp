@@ -53,6 +53,32 @@ class MockYahoo(YahooShopping):
 
 
 class MarketplaceTest(unittest.TestCase):
+    def test_laundry_product_index_links_to_exact_pack_without_new_ads(self):
+        from bs4 import BeautifulSoup
+        from marketplace_comparison import render
+        from marketplace_offers import Offer
+        r = Offer("rakuten", "r", "R店", 7200, 0, RAKUTEN_URL)
+        y = Offer("yahoo", "y", "Y店", 6900, 0, YAHOO_URL)
+        unknown = Offer("yahoo", "y2", "Y店", 6900, None, YAHOO_URL)
+        groups = [(PRODUCT, 3, (r, y)), (PRODUCT, 6, (r, unknown)),
+                  (PRODUCT, 1, (r, Offer("yahoo", "y3", "Y店", 7200, 0, YAHOO_URL)))]
+        doc = BeautifulSoup(render("laundry", groups, NOW, NOW), "html.parser")
+        index = doc.select_one(".marketplace-product-index")
+        self.assertIn("3件", index.summary.get_text())
+        links = index.select("a")
+        self.assertEqual(len(links), 3)
+        for link, card in zip(links, doc.select(".marketplace-product")):
+            self.assertEqual(link["href"], "#" + card.h3["id"])
+            self.assertIn(card.h3.get_text(), link.get_text())
+            self.assertNotIn("target", link.attrs)
+        self.assertIn("差額 ¥300", links[0].get_text())
+        self.assertIn("送料が未確定", links[1].get_text())
+        self.assertNotIn("が安い", links[1].get_text())
+        self.assertIn("購入総額は同じ", links[2].get_text())
+        self.assertEqual(len(doc.select("a.marketplace-buy")), 6)
+        self.assertNotIn("marketplace-product-index", render("laundry", groups[:1], NOW, NOW))
+        self.assertNotIn("marketplace-product-index", render("dish", groups, NOW, NOW))
+
     def test_checks_jan_and_does_not_convert_mass_to_volume(self):
         self.assertEqual(package_quantity("laundry", TITLE, PRODUCT), 3)
         self.assertEqual(package_quantity("laundry", TITLE.replace("2000g", "2kg"), PRODUCT), 3)
