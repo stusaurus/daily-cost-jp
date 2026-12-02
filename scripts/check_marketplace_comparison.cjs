@@ -191,6 +191,36 @@ async function verifyPage(page, base, width, category, catalog) {
   assert.equal(await credit.textContent(), 'Webサービス by Yahoo! JAPAN');
   assert(await credit.isVisible());
   const articles = await section.locator('.marketplace-product').all();
+  const productIndex = section.locator('.marketplace-product-index');
+  if (category === 'laundry' && articles.length >= 2) {
+    assert.equal(await productIndex.count(), 1);
+    const summary = productIndex.locator('summary');
+    assert.equal(await productIndex.getAttribute('open'), null);
+    await summary.focus();
+    await summary.press('Enter');
+    assert.notEqual(await productIndex.getAttribute('open'), null);
+    const links = productIndex.locator('a');
+    assert.equal(await links.count(), articles.length);
+    for (let i = 0; i < articles.length; i++) {
+      const link = links.nth(i);
+      assert.equal(await link.getAttribute('href'), '#' + await articles[i].locator('h3').getAttribute('id'));
+      assert.equal(await link.locator('span').first().textContent(), await articles[i].locator('h3').textContent());
+      assert.equal(await link.locator('.marketplace-index-result').textContent(), await articles[i].locator('p > strong').textContent());
+      const bounds = await link.boundingBox();
+      assert(bounds && bounds.height >= 44 && bounds.width >= 44, 'index target size');
+    }
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'index must not overflow');
+    const last = links.last();
+    const target = await last.getAttribute('href');
+    const countAffiliate = () => page.evaluate(() => window.dataLayer.filter(row => row[0] === 'event' && row[1] === 'affiliate_click').length);
+    const before = await countAffiliate();
+    await last.click();
+    assert.equal(new URL(page.url()).hash, target);
+    assert.equal(await countAffiliate(), before, 'index is not a purchase click');
+    await summary.click();
+  } else {
+    assert.equal(await productIndex.count(), 0);
+  }
   const identities = new Set();
   let comparable = 0;
   const finderTargets = [];
