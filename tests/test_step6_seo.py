@@ -144,9 +144,49 @@ class Audit(unittest.TestCase):
         self.assertNotIn('not exported', json.dumps(result))
         self.assertNotIn('private query', json.dumps(result))
         failed = a.technical_summary(a.audit(lambda u: {'status': 'UNAVAILABLE', 'http_status': None}))
-        self.assertIn('SITEMAP_OR_ROBOTS_UNAVAILABLE_OR_INVALID', failed['issues'])
+        self.assertIn('SITEMAP_UNAVAILABLE_OR_INVALID', failed['issues'])
+        self.assertIn('ROBOTS_RULES_UNCONFIRMED', failed['issues'])
         self.assertEqual(failed['review_page_count'], 0)
         self.assertEqual(failed['status'], 'REVIEW_OR_UNKNOWN')
+
+    def test_root_robots_only_and_independent_sitemap(self):
+        xml='<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>'+a.SITE+'</loc></url></urlset>'
+        visited=[]
+        def get(url):
+            visited.append(url)
+            if url == a.ROOT_ROBOTS:
+                return {'status':'HTTP_FAILURE','http_status':404}
+            if url == a.SITE+'sitemap.xml':
+                return {'status':'OBSERVED','http_status':200,'text':xml}
+            return {'status':'OBSERVED','http_status':200,'text':'<title>x</title><meta name="description" content="y"><meta name="viewport" content="width=device-width"><link rel="canonical" href="'+url+'"><h1>x</h1>'}
+        out=a.audit(get)
+        self.assertEqual(a.ROOT_ROBOTS,'https://stusaurus.github.io/robots.txt')
+        self.assertNotIn(a.SITE+'robots.txt',visited)
+        self.assertIn(a.ROOT_ROBOTS,visited)
+        self.assertEqual(out['status'],'PASS')
+        self.assertEqual(out['robots_policy_status'],'NO_FILE_4XX')
+
+    def test_root_robots_status_and_rule_precedence(self):
+        for code in (401,403,404,410):
+            status,p=a.root_robots_policy({'status':'HTTP_FAILURE','http_status':code})
+            self.assertEqual(status,'NO_FILE_4XX')
+            self.assertTrue(p.can_fetch('Googlebot',a.SITE))
+        for code in (None,301,429,500,503):
+            self.assertEqual(a.root_robots_policy({'status':'HTTP_FAILURE','http_status':code}),('UNCONFIRMED',None))
+        def policy(text):
+            return a.root_robots_policy({'status':'OBSERVED','http_status':200,'text':text})
+        status,p=policy('User-agent: *\nDisallow: /\nAllow: /daily-cost-jp/\nDisallow: /daily-cost-jp/private/')
+        self.assertEqual(status,'OBSERVED_PLAIN_RULES')
+        self.assertTrue(p.can_fetch('Googlebot',a.SITE))
+        self.assertFalse(p.can_fetch('Googlebot',a.SITE+'private/'))
+        self.assertIsNone(p.can_fetch('Googlebot',a.SITE+'%70rivate/'))
+        self.assertIsNone(p.can_fetch('Googlebot',a.SITE+'日本語/'))
+        row=a.inspect_page(a.SITE+'%70rivate/',{'status':'OBSERVED','http_status':200,'text':'<h1>x</h1>'},p)
+        self.assertIn('ROBOTS_RULES_UNCONFIRMED',row['issues'])
+        self.assertNotIn('ROBOTS_BLOCKED',row['issues'])
+        _,p=policy('User-agent: *\nDisallow: /\nUser-agent: Googlebot\nAllow: /\nDisallow: /')
+        self.assertTrue(p.can_fetch('Googlebot',a.SITE))
+        self.assertEqual(policy('User-agent: *\nDisallow: /*.html$'),('UNCONFIRMED',None))
 
     def test_discovery_api_failure_unknown(self):
         out=a.audit(lambda u:{'status':'UNAVAILABLE','http_status':None})
