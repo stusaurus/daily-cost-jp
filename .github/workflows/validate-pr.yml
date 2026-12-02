@@ -16,7 +16,8 @@ jobs:
     name: Build production pages without publishing
     if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    # Keep the full real-data and browser gates within a bounded job budget.
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -41,19 +42,16 @@ jobs:
           python scripts/step6_seo_audit.py
       - name: Audit source-owned SEO policy on a real unpublished build
         run: python scripts/step6_verification.py prepare --exercise
+      - name: Prepare Chromium and WebKit once for all browser checks
+        run: npx playwright install --with-deps chromium webkit
       - name: Verify STEP6 PC 1440px, 390px and 320px protected purchase flows
         run: |
-          npx playwright install --with-deps chromium
           node scripts/step4_browser_qa.cjs audit-results/step6-before audit-results/step6-after
           python scripts/step6_verification.py finish
       - name: Verify search landing pages in desktop and mobile browsers
-        run: |
-          npx playwright install --with-deps chromium
-          node scripts/check_search_conversion.cjs
+        run: node scripts/check_search_conversion.cjs
       - name: Verify published checkout choices in Chromium and WebKit
-        run: |
-          npx playwright install --with-deps chromium webkit
-          node scripts/check_buying_decisions.cjs
+        run: node scripts/check_buying_decisions.cjs
       - name: Verify cross-marketplace purchase choices with real API data
         run: node scripts/check_marketplace_comparison.cjs
       - name: Exercise approved active display on an unpublished real-data copy

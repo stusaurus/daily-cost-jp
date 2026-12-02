@@ -21,6 +21,10 @@ MAX_URLS = 100
 MAX_BYTES = 2_000_000
 NS = '{http://www.sitemaps.org/schemas/sitemap/0.9}'
 ROOT_ROBOTS = urljoin(SITE, '/robots.txt')
+# Reviewed cross-project navigation is outbound, not a crawl target.
+REVIEWED_OUTBOUND_LINKS = frozenset({
+    'https://stusaurus.github.io/food-cost-jp/guides/water-server-vs-bottled-water/',
+})
 
 
 def digest(value):
@@ -191,6 +195,8 @@ def inspect_page(url, response, robots):
             continue  # No affiliate/outbound GETs or navigation.
         clean = u._replace(query='', fragment='').geturl()
         if not safe_url(clean):
+            if u.geturl() in REVIEWED_OUTBOUND_LINKS:
+                continue  # Never fetch or add this other project to the sitemap.
             row['issues'].append('INTERNAL_LINK_OUTSIDE_SITE')
             continue
         links.append({'url': clean, 'fragment': unquote(u.fragment)})
