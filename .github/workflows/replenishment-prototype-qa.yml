@@ -1,0 +1,36 @@
+name: Replenishment prototype QA (no API)
+on:
+  push:
+    branches:
+      - hold/replenishment-model-20261202
+    paths:
+      - 'prototypes/replenishment/**'
+      - 'scripts/replenishment_model.js'
+      - 'tests/replenishment_model.test.cjs'
+      - 'tests/replenishment_browser.cjs'
+      - '.github/workflows/replenishment-prototype-qa.yml'
+permissions:
+  contents: read
+concurrency:
+  group: replenishment-prototype-qa
+  cancel-in-progress: true
+jobs:
+  prototype:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: node --test tests/replenishment_model.test.cjs
+      - run: npx playwright install --with-deps chromium webkit
+      - run: node tests/replenishment_browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: replenishment-prototype-screens
+          path: qa-replenishment/
+          if-no-files-found: ignore
+          retention-days: 7
