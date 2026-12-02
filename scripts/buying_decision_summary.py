@@ -117,7 +117,15 @@ def build(site=Path('site')):
         block=render(raw,catalog['categories'].get(cid,{}),cid)
         main=re.search(r'<main\b[^>]*>',raw)
         if block and main:
-            raw=raw[:main.end()]+block+raw[main.end():]
+            # Preserve the existing same-product comparison entry before the
+            # longer summary and shop directory on the laundry landing page.
+            # Never generate a new link when the marketplace section is absent.
+            position = main.end()
+            if cid == 'laundry':
+                nav = re.match(r'\s*<nav id="marketplace-navigation"[^>]*>.*?</nav>', raw[position:], re.S)
+                if nav and raw.count('id="marketplace-comparison"') == 1:
+                    position += nav.end()
+            raw=raw[:position]+block+raw[position:]
             raw=raw.replace('</head>','<style id="buying-decisions-css">'+CSS+'</style></head>',1)
             path.write_text(raw)
 if __name__=='__main__':build()
