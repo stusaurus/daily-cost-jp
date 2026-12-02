@@ -117,7 +117,24 @@ def build(site=Path('site')):
         block=render(raw,catalog['categories'].get(cid,{}),cid)
         main=re.search(r'<main\b[^>]*>',raw)
         if block and main:
-            raw=raw[:main.end()]+block+raw[main.end():]
+            position = main.end()
+            prefix = ''
+            if cid == 'laundry':
+                # Other generators (notably build_laundry_cost_page) may insert
+                # sections before the navigation. Move only the existing,
+                # unique direct-child nav with its verified in-page target.
+                doc = BeautifulSoup(raw, 'html.parser')
+                root = doc.find('main')
+                navs = doc.select('#marketplace-navigation')
+                targets = doc.select('#marketplace-comparison')
+                matches = list(re.finditer(r'<nav\b(?=[^>]*\bid="marketplace-navigation")[^>]*>.*?</nav>', raw, re.S))
+                if (len(navs) == len(targets) == len(matches) == 1 and root is not None
+                        and navs[0].parent is root and targets[0].parent is root
+                        and navs[0].select_one('a[href="#marketplace-comparison"][data-marketplace-entry="category"][data-category-id="laundry"]')):
+                    nav = matches[0]
+                    prefix = nav.group() + '\n'
+                    raw = raw[:nav.start()] + raw[nav.end():]
+            raw=raw[:position]+prefix+block+raw[position:]
             raw=raw.replace('</head>','<style id="buying-decisions-css">'+CSS+'</style></head>',1)
             path.write_text(raw)
 if __name__=='__main__':build()
