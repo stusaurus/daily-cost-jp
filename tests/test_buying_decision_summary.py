@@ -7,6 +7,30 @@ from bs4 import BeautifulSoup
 from step4_recommendations import block, select_category
 from test_step4_purchase_audit import offer
 class SummaryTests(unittest.TestCase):
+ def test_laundry_marketplace_entry_precedes_summary_only_when_available(self):
+  import json,tempfile
+  from buying_decision_summary import build
+  nav='<nav id="marketplace-navigation"><a href="#marketplace-comparison" data-marketplace-entry="category" data-category-id="laundry">楽天・Yahoo!</a></nav>'
+  target='<section id="marketplace-comparison"></section>'
+  with tempfile.TemporaryDirectory() as d:
+   site=Path(d); cats={}
+   for cid in ('laundry','tissue','toilet-paper'):
+    cats[cid]=self.category_with_purpose(cid)
+    path=site/'categories'/cid/'index.html';path.parent.mkdir(parents=True)
+    path.write_text('<head></head><main id="lab-content">\n'+nav+target+self.ranking_markup(cid,cats[cid])+'</main>')
+   (site/'data.json').write_text(json.dumps({'categories':cats}))
+   path=site/'categories/laundry/index.html'
+   original=path.read_text()
+   build(site)
+   output=path.read_text();doc=BeautifulSoup(output,'html.parser')
+   self.assertEqual([n.get('id') for n in doc.select('main > *')][:3],['marketplace-navigation','buying-decisions','marketplace-comparison'])
+   self.assertIn(nav,output)
+   self.assertEqual(doc.select_one('.buy-button')['href'],cats['laundry']['items'][0]['url'])
+   self.assertEqual(BeautifulSoup((site/'categories/tissue/index.html').read_text(),'html.parser').select_one('main > *')['id'],'buying-decisions')
+   build(site);self.assertEqual(path.read_text(),output)
+   path.write_text(original.replace(target,''))
+   build(site);self.assertEqual(BeautifulSoup(path.read_text(),'html.parser').select_one('main > *')['id'],'buying-decisions')
+
  def test_tradeoff_preserves_quantity_and_links_and_rejects_unknown_shipping(self):
   def card(i,p,u):return f'<article class="product-card" id="laundry-rank-{i}"><span class="lab-price-value">¥{u}</span><span class="lab-price-unit">／100g</span><p class="purchase-summary">{i}袋</p><a class="buy-button" href="https://example.com/{i}" data-shipping-price="{p}"></a></article>'
   raw=card(1,500,50)+card(2,1000,25)+card(3,1,1)
