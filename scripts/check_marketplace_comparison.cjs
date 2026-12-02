@@ -174,6 +174,18 @@ async function verifyPage(page, base, width, category, catalog) {
   assert.equal(await jump.count(), 1);
   assert.equal(await jump.getAttribute('href'), comparisonFragment);
   assert.equal(await jump.getAttribute('data-category-id'), category);
+  // The laundry title promises a cross-store comparison. Verify its existing
+  // entry is encountered before the long purchase and shop-directory sections.
+  if (category === 'laundry' && await page.locator('#buying-decisions').count()) {
+    assert(await page.locator('#marketplace-navigation').evaluate(nav => {
+      const summary = document.getElementById('buying-decisions');
+      return Boolean(summary && (nav.compareDocumentPosition(summary) & Node.DOCUMENT_POSITION_FOLLOWING));
+    }), 'laundry comparison entry must precede the purchase summary');
+    const navBox = await jump.boundingBox();
+    const summaryBox = await page.locator('#buying-decisions').boundingBox();
+    assert(navBox && summaryBox && navBox.y < summaryBox.y,
+      'laundry comparison entry must appear above the purchase summary');
+  }
   await followComparisonLink(page, jump, category, 'category');
   const credit = page.locator('footer a[href="https://developer.yahoo.co.jp/sitemap/"]');
   assert.equal(await credit.textContent(), 'Webサービス by Yahoo! JAPAN');
