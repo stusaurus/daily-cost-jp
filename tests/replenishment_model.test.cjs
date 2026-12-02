@@ -1,0 +1,31 @@
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {dayNumber,estimate,decode,encode}=require('../scripts/replenishment_model.js');
+function runTests(assert) {
+  const entry={category:"tissue",stock:5,weeklyUse:2,leadDays:3,observedDate:"2026-12-02"};
+  const first=estimate(entry,"2026-12-02");
+  assert(first.estimatedRemaining===5 && first.daysUntilEmpty===17 && first.daysUntilOrder===14 && first.unit==="箱");
+  const later=estimate(entry,"2026-12-16");
+  assert(later.estimatedRemaining===1 && later.status==="check-replenishment"&&later.daysUntilOrder===0);
+  assert(estimate(entry,"2026-12-20").status==="check-stock");
+  assert(estimate({...entry,stock:0},"2026-12-02").estimatedRemaining===0);
+  assert(estimate({...entry,category:"toilet-paper",stock:12,weeklyUse:4},"2026-12-09").estimatedRemaining===8);
+  assert(estimate({...entry,category:"toilet-paper"},"2026-12-02").unit==="ロール");
+  assert(estimate(entry,"2026-12-01")===null);
+  assert(estimate({...entry,weeklyUse:0},"2026-12-02")===null);
+  assert(estimate({...entry,stock:-1},"2026-12-02")===null);
+  assert(estimate({...entry,stock:1.5},"2026-12-02")===null);
+  assert(estimate({...entry,leadDays:61},"2026-12-02")===null);
+  assert(estimate({...entry,category:"unknown"},"2026-12-02")===null);
+  assert(estimate({...entry,observedDate:"2026-02-30"},"2026-12-02")===null);
+  assert(estimate(entry,"2026-13-01")===null);
+  assert(dayNumber("2028-02-29")!==null && dayNumber("2026-02-29")===null);
+  assert(estimate({...entry,observedDate:"2026-12-31"},"2027-01-01").daysSinceCheck===1);
+  assert(decode("broken").length===0);
+  assert(decode('{"version":2,"entries":[]}').length===0);
+  assert(decode(encode([entry,entry,{...entry,category:"unknown"}])).length===1);
+  assert(decode(encode([{...entry,url:"https://example.invalid",price:123}]))[0].url===undefined);
+  assert(decode(encode([{...entry,weeklyUse:"2"}])).length===0);
+}
+test('replenishment estimate boundaries and sanitized local data',()=>runTests(assert.ok));
