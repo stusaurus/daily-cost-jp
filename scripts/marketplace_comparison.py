@@ -224,6 +224,15 @@ CSS = """<style id="marketplace-comparison-style">
 #marketplace-comparison h2{margin:0 0 8px;font-size:clamp(21px,3vw,27px);line-height:1.35}
 #marketplace-comparison p{margin:6px 0;line-height:1.65}
 .marketplace-products{display:grid;gap:14px;margin:16px 0}
+.marketplace-product-index{margin:14px 0 18px;border:1px solid #c5d8ce;border-radius:12px;background:#fff}
+.marketplace-product-index summary{padding:14px;min-height:44px;cursor:pointer;font-size:16px;font-weight:750;line-height:1.5}
+.marketplace-product-index summary:focus-visible,.marketplace-product-index a:focus-visible{outline:3px solid #166f81;outline-offset:-3px}
+.marketplace-index-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));list-style:none;padding:0 12px 12px;margin:0;gap:8px}
+.marketplace-index-list li{min-width:0}
+.marketplace-index-list a{box-sizing:border-box;display:grid;align-content:center;gap:4px;min-height:64px;height:100%;padding:10px 12px;border:1px solid #d8e4de;border-radius:9px;color:#173c31;text-decoration:none;overflow-wrap:anywhere;font-size:14px;line-height:1.5}
+.marketplace-index-list a:hover{text-decoration:underline;background:#eef8f3}
+.marketplace-index-result{font-size:12px;color:#405e50;font-weight:650}
+@media(max-width:600px){.marketplace-index-list{grid-template-columns:1fr}}
 .marketplace-product{background:white;border:1px solid #d8e4de;border-radius:12px;padding:14px;min-width:0}
 .marketplace-product h3{margin:0 0 4px;font-size:17px;line-height:1.4}
 .marketplace-totals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8px;margin:10px 0}
@@ -336,6 +345,7 @@ def render_totals(first, second):
 
 def render(category, groups, updated, rakuten_updated):
     entries = []
+    product_index = []
     japan = timezone(timedelta(hours=9))
     def shown(value):
         return value.astimezone(japan).strftime("%m/%d %H:%M")
@@ -359,6 +369,12 @@ def render(category, groups, updated, rakuten_updated):
         elif count > 1:
             quantity += f" × {count}パック"
         title = product.label if product.label_includes_quantity else f"{product.label} {quantity}"
+        if category == "laundry":
+            product_index.append(
+                f'<li><a href="#{anchor(product.jan, count)}">'
+                f'<span>{html.escape(title)}</span>'
+                f'<span class="marketplace-index-result">{html.escape(note)}</span></a></li>'
+            )
         entries.append(
             f'<article class="marketplace-product" data-jan="{product.jan}" data-pack="{count}"'
             f' data-unit-amount="{product.amount}" data-unit="{product.unit}"'
@@ -368,11 +384,17 @@ def render(category, groups, updated, rakuten_updated):
             + '<div class="marketplace-prices">' + "".join(render_offer(category, offer, product.amount * count * factor, scale, unit) for offer in (rakuten, yahoo))
             + '</div></article>'
         )
+    index = (
+        '<details class="marketplace-product-index"><summary>商品名・規格から探す（'
+        + str(len(product_index)) + '件）</summary>'
+        '<ul class="marketplace-index-list">' + "".join(product_index) + '</ul></details>'
+        if len(product_index) >= 2 else ""
+    )
     return (
         f'<section {MARKER} aria-labelledby="marketplace-title">'
         '<h2 id="marketplace-title">楽天市場とYahoo!ショッピングを比較</h2>'
-        '<p>容量・個数・商品規格が一致した掲載候補を比較しています。</p>'
-        '<div class="marketplace-products">' + "".join(entries) + '</div>'
+        '<p>容量・個数・商品規格が一致した掲載候補を比較しています。</p>' + index
+        + '<div class="marketplace-products">' + "".join(entries) + '</div>'
         '<p class="marketplace-footnote">税込。送料は取得時点の表示です。地域別送料・在庫は購入前にご確認ください。'
         'クーポン・ポイントは計算に含めていません。</p>'
         f'<p class="marketplace-footnote">価格取得（日本時間） 楽天市場 {shown(rakuten_updated)} ／ Yahoo!ショッピング {shown(updated)}。'
