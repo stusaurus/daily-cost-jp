@@ -93,7 +93,8 @@ def render(markup, category, cid):
     for unit,items in groups.items():
         finding=payment_insight([{'id':anchor,'unit_key':unit,'checkout_yen':total,'unit_yen':value,'shipping_verified':True} for total,value,anchor,qty in items])
         if finding:
-            insights.append('<p class="decision-insight" role="note"><strong>'+e(finding['title'])+'</strong>：今回の支払額は単価最安の候補の方が¥'+f"{finding['checkout_difference_yen']:,.0f}"+'高くなります。必要量・保管場所・商品の適合性を確認してください。</p>')
+            group_label = unit.removeprefix('／') + '：' if cid == 'toilet-paper' else ''
+            insights.append('<p class="decision-insight" role="note"><strong>'+e(group_label + finding['title'])+'</strong>：今回の支払額は単価最安の候補の方が¥'+f"{finding['checkout_difference_yen']:,.0f}"+'高くなります。必要量・保管場所・商品の適合性を確認してください。</p>')
         for label,pick in [('支払総額を抑える',min(items,key=lambda x:(x[0],x[1],x[2]))),('単価を抑える',min(items,key=lambda x:(x[1],x[0],x[2])))]:
             total,value,anchor,qty=pick
             offer=details[anchor]
@@ -101,6 +102,8 @@ def render(markup, category, cid):
             short=name if len(name)<=36 else name[:36]+'…'
             product=(f'<span class="decision-product" title="{e(name,quote=True)}">{e(short)}</span>' if name else '')
             shop=(f'<span class="decision-shop">{e(str(offer["shop"]))}</span>' if offer.get('shop') else '')
+            if cid == 'toilet-paper':
+                label = unit.removeprefix('／').removesuffix('10m') + '・' + label
             rows.append(f'<tr data-decision-target="{e(anchor)}"><th scope="row">{label}</th><td>{product}{shop}{e(qty)}<br>¥{total:,.0f}</td><td><span class="decision-unit">¥{value:,.2f}{e(unit)}</span><br><a href="#{e(anchor)}">商品・条件を見る ↓</a></td></tr>')
     if not rows:return ''
     extra='<p><a href="/daily-cost-jp/tools/laundry-cost-per-wash/">濃縮度が違う洗剤は、ラベル使用量で1回費用を比較 →</a></p>' if cid=='laundry' else ''

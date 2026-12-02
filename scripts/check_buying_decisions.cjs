@@ -105,7 +105,9 @@ async function main(){
             assert.equal(split[2],choice.unit);
             const group=choices.filter(c=>c.unit===choice.unit);
             const label=await row.locator('th').innerText();
-            if(label==='支払総額を抑える')assert.equal(choice.price,Math.min(...group.map(c=>c.price)));
+            const plyPrefix=cid==='toilet-paper'?choice.unit.replace(/^／/,'').replace(/10m$/,'')+'・':'';
+            assert(['支払総額を抑える','単価を抑える'].map(x=>plyPrefix+x).includes(label),'explicit decision label');
+            if(label===plyPrefix+'支払総額を抑える')assert.equal(choice.price,Math.min(...group.map(c=>c.price)));
             else assert(Math.abs(choice.value-Math.min(...group.map(c=>c.value)))<0.11,'lowest displayed unit cost');
             assert((await row.locator('td').first().innerText()).includes('¥'+choice.price.toLocaleString('ja-JP')));
             const buy=target.locator('a.buy-button');
