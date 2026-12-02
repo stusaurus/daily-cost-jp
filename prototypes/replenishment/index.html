@@ -51,7 +51,7 @@ function render(){
    const actions=node('div',undefined,'actions'), edit=button(entry?'在庫を更新':'在庫を登録',()=>openEditor(category),'primary');edit.id='edit-'+category;actions.append(edit);
    if(entry){
      const link=node('a',meta.label+'の価格比較','action');link.href='https://stusaurus.github.io/daily-cost-jp/categories/'+category+'/';actions.append(link);
-     actions.append(button('登録を削除',()=>{if(!window.confirm(meta.label+'の在庫情報を削除しますか？'))return;entries=entries.filter(e=>e.category!==category);if(current===category)editor.hidden=true;current=null;render();if(persist())notice.textContent='登録を削除しました。';document.getElementById('edit-'+category)?.focus();}));
+     actions.append(button('登録を削除',()=>{if(!window.confirm(meta.label+'の在庫情報を削除しますか？'))return;entries=entries.filter(e=>e.category!==category);const wasEditing=current===category;if(wasEditing){editor.hidden=true;current=null;}render();if(persist())notice.textContent='登録を削除しました。';if(current===null)document.getElementById('edit-'+category)?.focus();}));
    }
    card.append(actions);shelf.append(card);
  }
