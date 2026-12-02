@@ -111,6 +111,21 @@ class Audit(unittest.TestCase):
         row=a.inspect_page(a.SITE,{'status':'OBSERVED','http_status':200,'text':text},robots)
         self.assertTrue({'ROBOTS_BLOCKED','UNEXPECTED_NOINDEX','CANONICAL_MISMATCH_OR_DUPLICATE','H1_COUNT','MOBILE_VIEWPORT_MISSING'}<=set(row['issues']))
 
+    def test_reviewed_related_site_link_does_not_expand_audit_scope(self):
+        from urllib.robotparser import RobotFileParser
+        robots=RobotFileParser();robots.parse(['User-agent: *','Allow: /'])
+        reviewed='https://stusaurus.github.io/food-cost-jp/guides/water-server-vs-bottled-water/'
+        page='<title>x</title><meta name="description" content="y"><meta name="viewport" content="width=device-width"><link rel="canonical" href="'+a.SITE+'"><h1>x</h1>'
+        def inspect(href):
+            return a.inspect_page(a.SITE, {'status':'OBSERVED','http_status':200,'text':page+'<a href="'+href+'">guide</a>'},robots)
+        self.assertFalse(a.safe_url(reviewed))
+        self.assertEqual(inspect(reviewed)['status'],'PASS')
+        self.assertEqual(inspect(reviewed)['internal_links'],[])
+        for href in (reviewed+'?unexpected=1',reviewed+'#anchor','https://stusaurus.github.io/other/'):
+            self.assertIn('INTERNAL_LINK_OUTSIDE_SITE',inspect(href)['issues'])
+        with self.assertRaises(ValueError):
+            a.fetch(reviewed)
+
     def test_full_audit_broken_fragment_link_and_duplicate_metadata(self):
         xml='<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>'+a.SITE+'</loc></url><url><loc>'+a.SITE+'categories/</loc></url></urlset>'
         def get(url):
