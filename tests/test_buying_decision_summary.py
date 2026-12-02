@@ -12,19 +12,24 @@ class SummaryTests(unittest.TestCase):
   from buying_decision_summary import build
   nav='<nav id="marketplace-navigation"><a href="#marketplace-comparison" data-marketplace-entry="category" data-category-id="laundry">楽天・Yahoo!</a></nav>'
   target='<section id="marketplace-comparison"></section>'
+  wash='<section id="wash-cost-link"><a href="/daily-cost-jp/tools/laundry-cost-per-wash/">洗濯1回の費用</a></section>'
+  nav=nav.replace('<nav id=', '<nav aria-label="楽天・Yahoo!比較" id=')
   with tempfile.TemporaryDirectory() as d:
    site=Path(d); cats={}
    for cid in ('laundry','tissue','toilet-paper'):
     cats[cid]=self.category_with_purpose(cid)
     path=site/'categories'/cid/'index.html';path.parent.mkdir(parents=True)
-    path.write_text('<head></head><main id="lab-content">\n'+nav+target+self.ranking_markup(cid,cats[cid])+'</main>')
+    path.write_text('<head></head><main id="lab-content">\n'+wash+nav+target+self.ranking_markup(cid,cats[cid])+'</main>')
    (site/'data.json').write_text(json.dumps({'categories':cats}))
    path=site/'categories/laundry/index.html'
    original=path.read_text()
    build(site)
    output=path.read_text();doc=BeautifulSoup(output,'html.parser')
-   self.assertEqual([n.get('id') for n in doc.select('main > *')][:3],['marketplace-navigation','buying-decisions','marketplace-comparison'])
+   self.assertEqual([n.get('id') for n in doc.select('main > *')][:3],['marketplace-navigation','buying-decisions','wash-cost-link'])
    self.assertIn(nav,output)
+   self.assertEqual(len(doc.select('#marketplace-navigation')),1)
+   self.assertIn(wash,output)
+   self.assertIn(target,output)
    self.assertEqual(doc.select_one('.buy-button')['href'],cats['laundry']['items'][0]['url'])
    self.assertEqual(BeautifulSoup((site/'categories/tissue/index.html').read_text(),'html.parser').select_one('main > *')['id'],'buying-decisions')
    build(site);self.assertEqual(path.read_text(),output)
