@@ -1,0 +1,89 @@
+'use strict';
+const assert = require('node:assert/strict');
+const {chromium,webkit} = require('playwright');
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const root=path.resolve(__dirname,'..');
+const allowed=new Set(['/prototypes/replenishment/index.html','/scripts/replenishment_model.js']);
+const server=http.createServer((req,res)=>{
+  const url=new URL(req.url,'http://localhost');
+  if(!allowed.has(url.pathname)){res.writeHead(404);return res.end();}
+  res.setHeader('Content-Type',url.pathname.endsWith('.js')?'application/javascript; charset=utf-8':'text/html; charset=utf-8');
+  res.end(fs.readFileSync(path.join(root,url.pathname.slice(1))));
+});
+const KEY='daily_cost_replenishment_v1';
+async function add(page,category,stock,weekly,lead){
+  await page.locator('#edit-'+category).click();
+  await page.locator('#stock').fill(String(stock));
+  await page.locator('#weekly').fill(String(weekly));
+  await page.locator('#lead').fill(String(lead));
+  await page.locator('#observed').fill(await page.locator('#observed').getAttribute('max'));
+  await page.getByRole('button',{name:'在庫を保存'}).click();
+}
+async function run(){
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  const base='http://127.0.0.1:'+server.address().port, url=base+'/prototypes/replenishment/index.html';
+  fs.mkdirSync('qa-replenishment',{recursive:true});
+  try{
+    for(const type of [chromium,webkit]){
+      const browser=await type.launch();
+      try{
+        for(const width of [320,390,1440]){
+          const page=await browser.newPage({viewport:{width,height:900},timezoneId:'Asia/Tokyo'});
+          const errors=[],external=[];
+          page.on('pageerror',e=>errors.push(e.message));
+          page.on('dialog',d=>d.accept());
+          await page.route('**/*',route=>{if(!route.request().url().startsWith(base+'/')){external.push(route.request().url());return route.abort();}return route.continue();});
+          const card=id=>page.locator('article[data-category="'+id+'"]');
+          await page.goto(url);
+          assert.equal(await page.locator('#stock-shelf article').count(),2);
+          await add(page,'tissue',5,2,3);
+          await add(page,'toilet-paper',2,4,3);
+          assert.match(await card('tissue').innerText(),/補充の目安まで 14日/);
+          assert.match(await card('toilet-paper').innerText(),/補充を検討する時期/);
+          assert.equal(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).entries.length,KEY),2);
+          await page.reload();
+          assert.match(await card('tissue').innerText(),/約 5/);
+          assert.match(await card('toilet-paper').innerText(),/約 2/);
+          assert.equal(await card('tissue').locator('a').getAttribute('href'),'https://stusaurus.github.io/daily-cost-jp/categories/tissue/');
+          await page.screenshot({path:'qa-replenishment/'+type.name()+'-'+width+'-saved.png',fullPage:true});
+          await page.locator('#edit-tissue').click();
+          await page.locator('#stock').fill('3');
+          await card('toilet-paper').getByRole('button',{name:'登録を削除'}).click();
+          assert(await page.locator('#editor').isVisible());
+          assert.equal(await page.locator('#stock').inputValue(),'3');
+          await page.getByRole('button',{name:'在庫を保存'}).click();
+          assert.match(await card('tissue').innerText(),/約 3/);
+          await page.reload();
+          assert.match(await card('tissue').innerText(),/約 3/);
+          assert.match(await card('toilet-paper').innerText(),/まだ登録していません/);
+          await page.locator('#edit-tissue').focus();
+          await page.locator('#edit-tissue').press('Enter');
+          assert(await page.locator('#editor').isVisible());
+          await page.locator('#weekly').fill('0');
+          assert.equal(await page.locator('#entry-form').evaluate(form=>form.checkValidity()),false);
+          await page.locator('#weekly').fill('2');
+          await page.screenshot({path:'qa-replenishment/'+type.name()+'-'+width+'-editor.png',fullPage:true});
+          await page.locator('#cancel').click();
+          assert.equal(await page.locator('#editor').isVisible(),false);
+          assert(await page.locator('#edit-tissue').evaluate(el=>document.activeElement===el));
+          assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+          assert(await page.locator('button:visible,a.action:visible').evaluateAll(els=>els.every(e=>e.getBoundingClientRect().height>=44)));
+          assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+          await page.close();
+          console.log(JSON.stringify({browser:type.name(),width,status:'PASS'}));
+        }
+        const page=await browser.newPage({timezoneId:'Asia/Tokyo'});
+        await page.addInitScript(()=>{Storage.prototype.setItem=function(){throw new Error('storage disabled');};});
+        await page.goto(url);
+        await add(page,'tissue',5,2,3);
+        assert.match(await page.locator('#notice').innerText(),/保存できません/);
+        assert.match(await page.locator('article[data-category="tissue"]').innerText(),/約 5/);
+        await page.close();
+        console.log(JSON.stringify({browser:type.name(),storageFailure:'PASS'}));
+      }finally{await browser.close();}
+    }
+  }finally{await new Promise(resolve=>server.close(resolve));}
+}
+run().catch(error=>{console.error(error);process.exitCode=1;});
