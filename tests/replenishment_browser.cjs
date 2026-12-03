@@ -4,8 +4,8 @@ const {chromium,webkit} = require('playwright');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
-const root=path.resolve(__dirname,'..');
-const allowed=new Set(['/prototypes/replenishment/index.html','/scripts/replenishment_model.js','/scripts/replenishment_purchase_sets.js']);
+const root=path.resolve(__dirname,'..','qa-replenishment-site');
+const allowed=new Set(['/tools/replenishment/index.html','/assets/replenishment_model.js','/assets/replenishment_purchase_sets.js']);
 const server=http.createServer((req,res)=>{
   const url=new URL(req.url,'http://localhost');
   if(url.pathname==='/assets/replenishment-marketplace.json'){
@@ -28,7 +28,7 @@ async function add(page,category,stock,weekly,lead){
 }
 async function run(){
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
-  const base='http://127.0.0.1:'+server.address().port, url=base+'/prototypes/replenishment/index.html';
+  const base='http://127.0.0.1:'+server.address().port, url=base+'/tools/replenishment/index.html';
   fs.mkdirSync('qa-replenishment',{recursive:true});
   try{
     for(const type of [chromium,webkit]){
@@ -42,6 +42,7 @@ async function run(){
           await page.route('**/*',route=>{if(!route.request().url().startsWith(base+'/')){external.push(route.request().url());return route.abort();}return route.continue();});
           const card=id=>page.locator('article[data-category="'+id+'"]');
           await page.goto(url);
+          assert.equal(await page.locator('meta[name="robots"]').getAttribute('content'),'noindex,nofollow');
           assert.equal(await page.locator('#stock-shelf article').count(),2);
           assert.equal(await page.locator('#add-options button').count(),4);
           await add(page,'garbage-bag-45l',14,7,3);
@@ -69,6 +70,10 @@ async function run(){
           await page.locator('#set-form button').click();
           assert.equal(await page.locator('#set-results article').count(),0);
           assert.match(await page.locator('#set-status').innerText(),/条件に合う販売セットは見つかりません/);
+          await page.locator('#set-max').fill('23');
+          await page.locator('#set-form button').click();
+          assert.match(await page.locator('#set-status').innerText(),/購入上限は不足枚数以上/);
+          assert.equal(await page.locator('#set-results article').count(),0);
           await card('garbage-bag-45l').getByRole('button',{name:'登録を削除'}).click();
           assert.equal(await page.locator('#set-panel').isVisible(),false);
           await add(page,'tissue',5,2,3);
