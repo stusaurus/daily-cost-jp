@@ -55,6 +55,9 @@ async function run(){
           await page.locator('#set-panel').waitFor({state:'visible'});
           await page.locator('#set-jan option[value="4562345603538"]').waitFor({state:'attached'});
           await page.locator('#set-jan').selectOption('4562345603538');
+          assert.match(await page.locator('#spec-full').innerText(),/TEST 45L 30枚/);
+          assert.match(await page.locator('#spec-full').innerText(),/JAN 4562345603538/);
+          assert(await page.locator('#spec-full').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
           await page.locator('#set-max').fill('50');
           await page.locator('#set-form button').click();
           assert.equal(await page.locator('#set-results article').count(),2);
