@@ -1,10 +1,12 @@
 import unittest
+import json
+from tempfile import TemporaryDirectory
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace as Row
 from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from replenishment_marketplace import snapshot
+from replenishment_marketplace import snapshot, write_snapshot
 
 NOW = datetime(2026, 12, 3, 9, tzinfo=timezone.utc)
 JAN = '4562345603538'
@@ -51,6 +53,31 @@ class SnapshotTest(unittest.TestCase):
     def test_no_data(self):
         self.assertEqual(self.run_snapshot([])['status'], 'unavailable')
         self.assertEqual(self.run_snapshot([])['groups'], [])
+
+    def test_export_only_rendered_matching_cards_and_clear_previous_data(self):
+        with TemporaryDirectory() as tmp:
+            site = Path(tmp)
+            page = site / 'categories' / 'garbage-bag-45l' / 'index.html'
+            page.parent.mkdir(parents=True)
+            markup = ('<article class="marketplace-product" data-jan="' + JAN +
+                      '" data-pack="3" data-unit-amount="10" data-unit="枚">'
+                      '<h3 id="compare-' + JAN + '-3">45L 半透明 0.015mm 10枚 × 3パック</h3></article>')
+            page.write_text(markup, encoding='utf-8')
+            target = site / 'assets' / 'replenishment-marketplace.json'
+            payload = write_snapshot(site, [group()], NOW, NOW, NOW)
+            self.assertEqual(payload['status'], 'available')
+            self.assertEqual(json.loads(target.read_text(encoding='utf-8')), payload)
+            for changed in (markup.replace('data-pack="3"', 'data-pack="30"'),
+                            markup.replace('0.015mm', '0.04mm'),
+                            markup + markup, '<main></main>'):
+                page.write_text(changed, encoding='utf-8')
+                self.assertEqual(write_snapshot(site, [group()], NOW, NOW, NOW)['groups'], [])
+                self.assertEqual(json.loads(target.read_text(encoding='utf-8'))['status'], 'unavailable')
+            page.write_text(markup, encoding='utf-8')
+            self.assertEqual(write_snapshot(site, [group()], NOW, NOW, NOW)['status'], 'available')
+            self.assertEqual(write_snapshot(site, [], NOW, NOW, NOW)['groups'], [])
+            self.assertEqual(json.loads(target.read_text(encoding='utf-8'))['groups'], [])
+            self.assertEqual(write_snapshot(site, [group()], NOW-timedelta(hours=25), NOW, NOW)['groups'], [])
 
 
 if __name__ == '__main__':
