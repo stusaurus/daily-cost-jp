@@ -24,7 +24,7 @@ function selectPurchaseSets(groups, {jan, needed, maxCount} = {}) {
     const markets=new Set(group.offers.map(o=>o?.marketplace));
     if(markets.size!==2||!markets.has("rakuten")||!markets.has("yahoo"))continue;
     for(const offer of group.offers){
-      if(!Number.isSafeInteger(offer.price)||offer.price<=0||
+      if(!offer||!Number.isSafeInteger(offer.price)||offer.price<=0||
         !Number.isSafeInteger(offer.shipping)||offer.shipping<0||
         !Number.isSafeInteger(offer.total)||offer.total!==offer.price+offer.shipping)continue;
       candidates.push({jan, title:group.title, quantity:group.quantity,
