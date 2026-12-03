@@ -1,7 +1,7 @@
 'use strict';
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {dayNumber,estimate,decode,encode}=require('../scripts/replenishment_model.js');
+const {dayNumber,estimate,purchaseNeed,decode,encode}=require('../scripts/replenishment_model.js');
 function runTests(assert) {
   const entry={category:"tissue",stock:5,weeklyUse:2,leadDays:3,observedDate:"2026-12-02"};
   const first=estimate(entry,"2026-12-02");
@@ -40,3 +40,19 @@ test('additional count-based categories preserve units and old saved entries',()
  assert.equal(estimate({...old,category:'laundry'},'2026-12-02'),null);
 });
 
+
+test('purchase quantity requires fresh stock and respects selected period',()=>{
+ const fixture={"category":"tissue","stock":2,"weeklyUse":4,"leadDays":3,"observedDate":"2026-12-03"};
+ assert.equal(purchaseNeed(fixture,'2026-12-03',14).needed,6);
+ assert.equal(purchaseNeed(fixture,'2026-12-03',7).needed,2);
+ assert.equal(purchaseNeed(fixture,'2026-12-03',30).needed,16);
+ assert.equal(purchaseNeed({...fixture,stock:20},'2026-12-03',14).needed,0);
+ assert.equal(purchaseNeed({...fixture,stock:0,weeklyUse:0.5},'2026-12-03',7).needed,1);
+ assert.equal(purchaseNeed(fixture,'2026-12-04',14),null);
+ assert.equal(purchaseNeed(fixture,'2026-12-02',14),null);
+ assert.equal(purchaseNeed(fixture,'2026-12-03',0),null);
+ assert.equal(purchaseNeed(fixture,'2026-12-03','14'),null);
+ assert.equal(purchaseNeed({...fixture,category:'toothbrush'},'2026-12-03',14).unit,'本');
+ assert.equal(purchaseNeed({...fixture,category:'garbage-bag-45l'},'2026-12-03',14).unit,'枚');
+ assert.equal(purchaseNeed({...fixture,weeklyUse:0},'2026-12-03',14),null);
+});
