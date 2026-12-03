@@ -29,3 +29,14 @@ function runTests(assert) {
   assert(decode(encode([{...entry,weeklyUse:"2"}])).length===0);
 }
 test('replenishment estimate boundaries and sanitized local data',()=>runTests(assert.ok));
+test('additional count-based categories preserve units and old saved entries',()=>{
+ const old={category:'tissue',stock:5,weeklyUse:2,leadDays:3,observedDate:'2026-12-02'};
+ const entries=['garbage-bag-45l','mask','floor-sheet','toothbrush'].map(category=>({...old,category,stock:14,weeklyUse:7}));
+ const restored=decode(encode([old,...entries]));
+ assert.equal(restored.length,5);
+ assert.deepEqual(restored.map(e=>estimate(e,'2026-12-09').unit),['箱','枚','枚','枚','本']);
+ for(const entry of restored.slice(1))assert.equal(estimate(entry,'2026-12-09').estimatedRemaining,7);
+ assert.equal(estimate({...old,category:'garbage-bag-20l'},'2026-12-02'),null);
+ assert.equal(estimate({...old,category:'laundry'},'2026-12-02'),null);
+});
+
