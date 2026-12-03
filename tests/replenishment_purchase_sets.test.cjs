@@ -1,7 +1,7 @@
 'use strict';
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {selectPurchaseSets}=require('../scripts/replenishment_purchase_sets.js');
+const {selectPurchaseSets,freshGroups}=require('../scripts/replenishment_purchase_sets.js');
 const j="4562345603538";
 const group=(pack,price,other=price)=>({category:"garbage-bag-45l",jan:j,unit:"枚",unitAmount:10,pack,quantity:pack*10,title:"45L 半透明 0.015mm",anchor:`compare-${j}-${pack}`,offers:[{marketplace:"rakuten",price,shipping:0,total:price},{marketplace:"yahoo",price:other,shipping:0,total:other}]});
 const groups=[group(1,350,400),group(3,700,650),group(100,7500)];
@@ -21,4 +21,18 @@ test('one verified same-JAN sale set: minimum total within necessary quantity an
  assert.equal(selectPurchaseSets([{...group(3,700),offers:[{marketplace:'rakuten',price:700,shipping:null,total:null},{marketplace:'yahoo',price:650,shipping:0,total:650}]}],options).length,1);
  assert.equal(selectPurchaseSets([{...group(3,700),offers:[{marketplace:'rakuten',price:700,shipping:100,total:700},{marketplace:'yahoo',price:650,shipping:0,total:650}]}],options).length,1);
  assert.deepEqual(selectPurchaseSets([{...group(3,700),offers:[{marketplace:'rakuten',price:700,shipping:0,total:700},{marketplace:'rakuten',price:650,shipping:0,total:650}]}],options),[]);
+});
+
+test('snapshot freshness is checked on use, not only at build time',()=>{
+ const now=Date.parse('2026-12-03T09:00:00Z');
+ const base={"version":1,"category":"garbage-bag-45l","status":"available","rakutenUpdatedAt":"2026-12-03T09:00:00+00:00","yahooUpdatedAt":"2026-12-03T09:00:00Z","groups":[{"jan":"4562345603538"}]};
+ assert.equal(freshGroups(base,now).length,1);
+ assert.equal(freshGroups(base,now+86400000).length,1);
+ assert.deepEqual(freshGroups(base,now+86400001),[]);
+ assert.deepEqual(freshGroups(base,now-300001),[]);
+ assert.deepEqual(freshGroups({...base,yahooUpdatedAt:'2026-12-03T09:00:00'},now),[]);
+ assert.deepEqual(freshGroups({...base,status:'unavailable'},now),[]);
+ assert.deepEqual(freshGroups({...base,category:'mask'},now),[]);
+ assert.deepEqual(freshGroups({...base,groups:{}},now),[]);
+ assert.deepEqual(freshGroups({...base,rakutenUpdatedAt:'bad'},now),[]);
 });
