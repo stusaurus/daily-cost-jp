@@ -53,6 +53,11 @@ async function run(){
           assert.equal(await page.locator('#stock-shelf article').first().getAttribute('data-category'),'toilet-paper');
           assert.equal(await page.locator('#due-list li').count(),1);
           assert.match(await page.locator('#due-list').innerText(),/トイレットペーパー/);
+          assert.match(await page.locator('#due-list').innerText(),/14日分の不足目安：6ロール/);
+          assert.equal(await page.locator('#due-list a').getAttribute('href'),'https://stusaurus.github.io/daily-cost-jp/categories/toilet-paper/');
+          await page.locator('#purchase-days').selectOption('7');
+          assert.match(await page.locator('#due-list').innerText(),/7日分の不足目安：2ロール/);
+          await page.locator('#purchase-days').selectOption('14');
           assert.match(await card('tissue').innerText(),/確認時の在庫に対する推定残量の割合/);
           assert.equal(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).entries.length,KEY),2);
           await page.reload();
@@ -87,6 +92,8 @@ async function run(){
           await page.locator('#observed').fill(yesterday);
           await page.getByRole('button',{name:'在庫を保存'}).click();
           assert.match(await page.locator('#due-list').innerText(),/ティッシュ/);
+          assert.match(await page.locator('#due-list').innerText(),/今日の在庫を確認すると不足量がわかります/);
+          assert.equal(await page.locator('#due-list a').count(),0);
           await page.locator('#due-list button').click();
           assert.equal(await page.locator('#stock').inputValue(),'');
           assert.equal(await page.locator('#observed').inputValue(),await page.locator('#observed').getAttribute('max'));
