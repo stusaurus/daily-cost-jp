@@ -42,6 +42,10 @@ async function run(){
           await add(page,'toilet-paper',2,4,3);
           assert.match(await card('tissue').innerText(),/補充の目安まで 14日/);
           assert.match(await card('toilet-paper').innerText(),/補充を検討する時期/);
+          assert.equal(await page.locator('#stock-shelf article').first().getAttribute('data-category'),'toilet-paper');
+          assert.equal(await page.locator('#due-list li').count(),1);
+          assert.match(await page.locator('#due-list').innerText(),/トイレットペーパー/);
+          assert.match(await card('tissue').innerText(),/確認時の在庫に対する推定残量の割合/);
           assert.equal(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).entries.length,KEY),2);
           await page.reload();
           assert.match(await card('tissue').innerText(),/約 5/);
@@ -70,6 +74,15 @@ async function run(){
           assert(await page.locator('#edit-tissue').evaluate(el=>document.activeElement===el));
           assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
           assert(await page.locator('button:visible,a.action:visible').evaluateAll(els=>els.every(e=>e.getBoundingClientRect().height>=44)));
+          await page.locator('#edit-tissue').click();
+          const yesterday=await page.evaluate(()=>{const d=new Date();d.setDate(d.getDate()-30);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');});
+          await page.locator('#observed').fill(yesterday);
+          await page.getByRole('button',{name:'在庫を保存'}).click();
+          assert.match(await page.locator('#due-list').innerText(),/ティッシュ/);
+          await page.locator('#due-list button').click();
+          assert.equal(await page.locator('#stock').inputValue(),'');
+          assert.equal(await page.locator('#observed').inputValue(),await page.locator('#observed').getAttribute('max'));
+          await page.locator('#cancel').click();
           assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
           await page.close();
           console.log(JSON.stringify({browser:type.name(),width,status:'PASS'}));
