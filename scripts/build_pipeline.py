@@ -55,6 +55,7 @@ STEPS = (
     'laundry_shop_directory',
     'add_a8_matsukiyo',
     'add_a8_lenet',
+    'publish_replenishment',
     'add_analytics',
     'generate_seo_files',
     'validate_generated_site',
