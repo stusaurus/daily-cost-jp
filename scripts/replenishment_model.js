@@ -31,6 +31,14 @@ function estimate(entry,today) {
     daysSinceCheck:elapsed};
 }
 
+function purchaseNeed(entry,today,days){
+  if(!validEntry(entry)||dayNumber(today)===null||entry.observedDate!==today||![7,14,30].includes(days))return null;
+  // Only a stock count confirmed today may drive a purchase quantity.
+  // This is consumption from today, not a guaranteed delivery or pack-size recommendation.
+  const needed=Math.max(0,Math.ceil(entry.weeklyUse*days/7-entry.stock-1e-9));
+  return {needed,days,unit:CATEGORIES[entry.category].unit};
+}
+
 function decode(raw) {
   try {
     const data=JSON.parse(raw);
@@ -46,4 +54,4 @@ function decode(raw) {
 function encode(entries) {
   return JSON.stringify({version:1,entries:decode(JSON.stringify({version:1,entries}))});
 }
-if (typeof module !== 'undefined' && module.exports) module.exports = {CATEGORIES,dayNumber,validEntry,estimate,decode,encode};
+if (typeof module !== 'undefined' && module.exports) module.exports = {CATEGORIES,dayNumber,validEntry,estimate,purchaseNeed,decode,encode};
