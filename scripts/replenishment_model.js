@@ -1,7 +1,7 @@
 'use strict';
 // Independent replenishment estimate; no catalog, pricing, network or storage side effects.
 // Dates are local calendar dates supplied by the UI, not UTC timestamps from Date.now().
-const CATEGORIES = Object.freeze({"tissue":{"label":"ティッシュ","unit":"箱"},"toilet-paper":{"label":"トイレットペーパー","unit":"ロール"}});
+const CATEGORIES = Object.freeze({"tissue":{"label":"ティッシュ","unit":"箱"},"toilet-paper":{"label":"トイレットペーパー","unit":"ロール"},"garbage-bag-45l":{"label":"45Lゴミ袋","unit":"枚"},"mask":{"label":"不織布マスク","unit":"枚"},"floor-sheet":{"label":"フローリングシート","unit":"枚"},"toothbrush":{"label":"歯ブラシ","unit":"本"}});
 function dayNumber(date) {
   if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
   const time=Date.parse(date+"T00:00:00Z");
