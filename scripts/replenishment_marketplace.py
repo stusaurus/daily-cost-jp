@@ -71,6 +71,7 @@ def snapshot(groups, rakuten_updated, yahoo_updated, now):
         result.append({'category': CATEGORY, 'jan': product.jan, 'unit': '枚',
                        'unitAmount': product.amount, 'pack': pack,
                        'quantity': product.amount * pack, 'title': label,
+                       'specification': product.label,
                        'anchor': key, 'offers': prices})
     result = [row for row in result if seen[row['anchor']] == 1]
     return {**empty, 'status': 'available' if result else 'unavailable',
