@@ -1,0 +1,57 @@
+name: Replenishment integration QA (no product API)
+on:
+  push:
+    branches:
+      - hold/replenishment-integration-20261203
+    paths:
+      - 'prototypes/replenishment/**'
+      - 'scripts/replenishment*'
+      - 'scripts/build_replenishment_preview.py'
+      - 'scripts/marketplace_comparison.py'
+      - 'tests/*replenishment*'
+      - '.github/workflows/replenishment-integration-qa.yml'
+  pull_request:
+    paths:
+      - 'prototypes/replenishment/**'
+      - 'scripts/replenishment*'
+      - 'scripts/build_replenishment_preview.py'
+      - 'tests/*replenishment*'
+      - '.github/workflows/replenishment-integration-qa.yml'
+permissions:
+  contents: read
+concurrency:
+  group: replenishment-integration-qa-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install isolated QA dependencies
+        run: |
+          python -m pip install -r requirements-render.txt
+          npm ci
+      - name: Python snapshot and preview regression tests
+        run: python -m unittest discover -s tests -p 'test_*replenishment*.py' -v
+      - name: JavaScript replenishment regression tests
+        run: node --test tests/replenishment_model.test.cjs tests/replenishment_purchase_sets.test.cjs
+      - name: Build isolated noindex preview
+        run: python scripts/build_replenishment_preview.py
+      - name: Install browsers on supported Ubuntu
+        run: npx playwright install --with-deps chromium webkit
+      - name: Actual browser storage and interaction checks
+        run: node tests/replenishment_browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: replenishment-integration-screens
+          path: qa-replenishment/
+          if-no-files-found: ignore
+          retention-days: 7
