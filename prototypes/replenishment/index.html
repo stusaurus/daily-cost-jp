@@ -37,7 +37,7 @@ function syncSetPanel(need){
  if(!activeNeed)return;
  document.getElementById('set-need').textContent=activeNeed.days+'日分の不足目安：'+activeNeed.needed.toLocaleString('ja-JP')+'枚';
  const groups=freshGroups(marketplaceSnapshot), previous=setJan.value;setJan.replaceChildren(new Option('商品を選ぶ',''));
- const names=new Map();for(const g of groups){if(g&&g.category==='garbage-bag-45l'&&typeof g.jan==='string'&&/^\d{13}$/.test(g.jan)&&typeof g.title==='string'&&g.title.trim()&&!names.has(g.jan))names.set(g.jan,g.title);}
+ const names=new Map();for(const g of groups){if(g&&g.category==='garbage-bag-45l'&&typeof g.jan==='string'&&/^\d{13}$/.test(g.jan)&&typeof g.title==='string'&&g.title.trim()&&!names.has(g.jan))names.set(g.jan,typeof g.specification==='string'&&g.specification.trim()?g.specification:g.title);}
  for(const [jan,name] of names)setJan.add(new Option(name+'（JAN '+jan+'）',jan));
  if(names.has(previous))setJan.value=previous;
  setForm.hidden=!names.size;
@@ -60,6 +60,8 @@ setForm.addEventListener('submit',e=>{
  const link=compareLink('garbage-bag-45l');link.href+='#'+c.anchor;link.textContent='このセットの比較詳細へ';link.setAttribute('aria-label',c.title+'の比較詳細へ');row.append(link);setResults.append(row);}
 });
 setJan.addEventListener('change',resetSetResults);setMax.addEventListener('input',resetSetResults);
+// Expire visible offers if the page remains open across the data freshness boundary.
+setInterval(()=>{if(activeNeed&&(!freshGroups(marketplaceSnapshot).length||!purchaseNeed(entries.find(row=>row.category==='garbage-bag-45l'),today(),activeNeed.days)))render();},60000);
 function openEditor(category){
  current=category;const meta=CATEGORIES[category], old=entries.find(e=>e.category===category);
  document.getElementById('editor-title').textContent=meta.label+'の在庫を確認する';
