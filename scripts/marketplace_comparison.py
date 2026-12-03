@@ -8,6 +8,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from marketplace_offers import Product, cheapest_offer, price_unit, rakuten_offer, yahoo_offer
+from replenishment_marketplace import CATEGORY as REPLENISHMENT_CATEGORY, write_snapshot
 from marketplace_discovery import discover
 from marketplace_finder import add_finder, anchor
 from marketplace_rakuten import refresh_exact
@@ -457,6 +458,7 @@ def apply(site=Path("site"), *, client=None, now=None, include=PRODUCTS, exact_r
     from rakuten_request import request_count
     initial_rakuten = request_count()
     consumption = {"additional_rakuten_discovery_requests": 0}
+    replenishment_groups = []
 
     def result(status):
         if "directory" not in consumption and (consumption.get("rakuten_limit")
@@ -469,6 +471,8 @@ def apply(site=Path("site"), *, client=None, now=None, include=PRODUCTS, exact_r
         (site / "marketplace-coverage.json").write_text(
             json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
         )
+        # Write an empty snapshot on every early return as well. Never reuse a previous build.
+        write_snapshot(site, replenishment_groups, catalog_updated, now, now)
         return payload
 
     configured = [category for category in include if category in diagnostics]
@@ -585,6 +589,9 @@ def apply(site=Path("site"), *, client=None, now=None, include=PRODUCTS, exact_r
         temp = page.with_suffix('.tmp')
         temp.write_text(markup, encoding="utf-8")
         temp.replace(page)
+    replenishment_page = site / "categories" / REPLENISHMENT_CATEGORY / "index.html"
+    if replenishment_page in pages:
+        replenishment_groups = selected.get(REPLENISHMENT_CATEGORY, [])
     return result("rendered" if sections else errors[0] if errors else "no_comparable_pair")
 
 

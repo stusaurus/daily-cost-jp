@@ -59,7 +59,9 @@ def validate(root=Path('site')):
             errors.append(f'{rel}: canonical mismatch {page.canonical}')
         if page.h1 != 1: errors.append(f'{rel}: expected one H1')
         if not page.title or not page.meta.get('description'): errors.append(f'{rel}: missing title/description')
-        if rel != '404.html' and 'noindex' in page.meta.get('robots', '').lower(): errors.append(f'{rel}: unexpectedly noindex')
+        if rel == 'tools/replenishment/index.html':
+            if page.meta.get('robots') != 'noindex,follow': errors.append(f'{rel}: pilot must be noindex,follow')
+        elif rel != '404.html' and 'noindex' in page.meta.get('robots', '').lower(): errors.append(f'{rel}: unexpectedly noindex')
         titles[page.title].append(rel); descriptions[page.meta.get('description')].append(rel)
         for schema in page.schema:
             try: json.loads(schema)
@@ -98,7 +100,7 @@ def validate(root=Path('site')):
     if len(entries) != len(actual): errors.append('sitemap has duplicate URLs')
     robots = (root / 'robots.txt').read_text() if (root / 'robots.txt').exists() else ''
     if 'Sitemap: ' + BASE + 'sitemap.xml' not in robots.splitlines(): errors.append('robots sitemap declaration missing')
-    expected = {p.canonical[0] for rel, p in pages.items() if rel != '404.html' and len(p.canonical) == 1}
+    expected = {p.canonical[0] for rel, p in pages.items() if rel not in ('404.html', 'tools/replenishment/index.html') and len(p.canonical) == 1}
     if actual != expected: errors.append('sitemap does not cover exactly the canonical pages')
     return errors, {'pages': len(pages), 'rakuten_links': rakuten, 'sitemap_urls': len(actual)}
 
