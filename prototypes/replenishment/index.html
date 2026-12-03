@@ -2,15 +2,16 @@
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>わが家のストック｜日用品コスパ比較・試作</title>
 <style>
 :root{font-family:system-ui,-apple-system,sans-serif;color:#233c35;background:#f6f5ef;line-height:1.65;font-size:16px}*{box-sizing:border-box}body{margin:0}main{max-width:900px;margin:auto;padding:24px clamp(14px,5vw,52px) 48px}h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,5vw,36px);letter-spacing:.035em}h2{font-size:19px}h3{font-size:17px}.eyebrow{font-size:12px;letter-spacing:.14em;color:#527369;font-weight:700}.hero{padding:22px 0 24px;border-bottom:1px solid #d9ddd2}.hero p:last-child{font-size:14px;color:#53645b;max-width:580px;margin-top:8px}.shelf{display:grid;gap:14px;margin:22px 0;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}.stock{min-width:0;background:#fff;border:1px solid #dce2d8;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px}.stock-head{display:flex;gap:12px;align-items:center}.symbol{width:48px;height:48px;border-radius:14px;background:#e5eee5;display:grid;place-items:center;flex-shrink:0}.symbol svg{width:34px;height:34px;fill:none;stroke:#426455;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}.small{font-size:13px;color:#59675e}.count{font-size:34px;line-height:1.15;font-weight:700;font-variant-numeric:tabular-nums}.count small{font-size:16px}.state{font-size:13px;font-weight:700;color:#315c44}.attention{color:#874f20}.track{height:8px;background:#e8ece5;border-radius:5px;overflow:hidden}.track span{height:100%;display:block;background:#63886c;border-radius:5px}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}button,a.action{min-height:44px;padding:9px 14px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #b7c4b7;border-radius:10px;font:inherit;cursor:pointer;font-size:14px;text-decoration:none;color:#29493a;background:#fff;overflow-wrap:anywhere}button.primary,a.primary{background:#315744;color:white;border-color:#315744}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #ac792e;outline-offset:3px}.form{background:#fff;border:1px solid #dce2d8;border-radius:18px;padding:20px}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin:16px 0}label{font-size:14px;font-weight:650;min-width:0}input{display:block;width:100%;margin-top:4px;padding:10px 8px;font:inherit;border:1px solid #b6c3b8;border-radius:9px;color:inherit;min-height:44px;background:white}#notice{margin-top:10px;min-height:1.6em;color:#794c24;font-size:14px}.foot{border-top:1px solid #d9ddd2;margin-top:22px;padding-top:14px;font-size:13px;color:#59675e}[hidden]{display:none!important}
-</style></head><body><main>
+ .replenishment{margin:18px 0 0;padding:14px 16px;border:1px solid #dce2d8;border-left:4px solid #63886c;background:#fff;border-radius:12px}.replenishment h2{font-size:17px}.replenishment ul{margin:8px 0 0;padding:0;list-style:none}.replenishment li{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 0;border-top:1px solid #e8ece5}.replenishment li:first-child{border-top:0}.shelf{margin:14px 0}.stock{padding:14px;gap:8px}.bar-label{font-size:12px;color:#59675e}.hero{padding:12px 0 16px}</style></head><body><main>
 <header class="hero"><p class="eyebrow">DAILY COST / STOCK ROOM</p><h1>わが家のストック</h1><p>残りを見える化して、必要なときに必要な分だけ。確認した在庫と使用ペースから、補充の目安を計算します。</p></header>
+<section class="replenishment" aria-labelledby="due-title"><h2 id="due-title">補充チェックリスト</h2><p id="due-note" class="small"></p><ul id="due-list"></ul></section>
 <div id="stock-shelf" class="shelf" aria-label="日用品の在庫"></div>
 <section class="form" id="editor" hidden aria-labelledby="editor-title"><h2 id="editor-title">在庫を確認する</h2><form id="entry-form"><div class="fields">
 <label>確認した在庫（<span id="stock-unit"></span>）<input id="stock" type="number" min="0" max="1000" step="1" required inputmode="numeric"></label>
 <label>1週間の使用量（<span id="use-unit"></span>）<input id="weekly" type="number" min="0.01" max="1000" step="any" required inputmode="decimal"></label>
 <label>補充の余裕日数<input id="lead" type="number" min="0" max="60" step="1" required inputmode="numeric"></label>
 <label>在庫を確認した日<input id="observed" type="date" required></label></div>
-<p class="small">使用量はご家庭の実績を入力してください。0.5箱などの平均使用量も入力できます。</p><div class="actions" style="margin-top:12px"><button class="primary" type="submit">在庫を保存</button><button id="cancel" type="button">閉じる</button></div></form></section>
+<p class="small">使用量はご家庭の実績を入力してください。0.5箱などの平均使用量も入力できます。前回の確認日が今日と異なる場合は、現在の在庫を数え直してください。</p><div class="actions" style="margin-top:12px"><button class="primary" type="submit">在庫を保存</button><button id="cancel" type="button">閉じる</button></div></form></section>
 <p id="notice" role="status" aria-live="polite"></p>
 <p class="foot">試作版。情報はこのブラウザに保存します。別端末との同期・通知機能はありません。残量は推定で、実際の在庫や配送日を保証しません。ロールの長さ・箱の組数が変わる場合は使用量を見直してください。<noscript>操作にはJavaScriptが必要です。</noscript></p>
 </main><script src="../../scripts/replenishment_model.js"></script><script>
@@ -29,13 +30,19 @@ function openEditor(category){
  document.getElementById('editor-title').textContent=meta.label+'の在庫を確認する';
  document.getElementById('stock-unit').textContent=meta.unit;document.getElementById('use-unit').textContent=meta.unit;
  stock.value=old?old.stock:'';weekly.value=old?old.weeklyUse:'';lead.value=old?old.leadDays:3;
- observed.max=today();observed.value=old?old.observedDate:today();editor.hidden=false;stock.focus();editor.scrollIntoView({block:'nearest'});
+ observed.max=today();observed.value=today();if(old&&old.observedDate!==today())stock.value='';editor.hidden=false;stock.focus();editor.scrollIntoView({block:'nearest'});
 }
 function closeEditor(){const category=current;current=null;editor.hidden=true;document.getElementById('edit-'+category)?.focus();}
 function render(){
+ const date=today();
+ const rows=Object.entries(CATEGORIES).map(([category,meta])=>{const entry=entries.find(e=>e.category===category),result=entry?estimate(entry,date):null;return {category,meta,entry,result};});
+ const priority=row=>!row.entry?3:!row.result||row.result.status==='check-stock'?0:row.result.status==='check-replenishment'?1:2;
+ rows.sort((a,b)=>priority(a)-priority(b)||(a.result?.daysUntilOrder??Infinity)-(b.result?.daysUntilOrder??Infinity));
+ const due=rows.filter(row=>priority(row)<=1),list=document.getElementById('due-list');list.replaceChildren();
+ document.getElementById('due-note').textContent=due.length?due.length+'品目を確認しましょう。実際の在庫を確認してから購入を検討してください。':entries.length?'現在の推定では補充を急ぐ登録品はありません。':'在庫を登録すると、確認が必要な品目がここに並びます。';
+ for(const row of due){const li=node('li'),text=node('div');text.append(node('strong',row.meta.label),node('p',!row.result||row.result.status==='check-stock'?'実際の残量・確認日を確認':'補充の目安に到達','small'));li.append(text,button('在庫を確認',()=>openEditor(row.category)));list.append(li);}
  shelf.replaceChildren();
- for(const [category,meta] of Object.entries(CATEGORIES)){
-   const entry=entries.find(e=>e.category===category), result=entry?estimate(entry,today()):null;
+ for(const {category,meta,entry,result} of rows){
    const card=node('article',undefined,'stock');card.dataset.category=category;
    const head=node('div',undefined,'stock-head'), icon=node('div',undefined,'symbol');
    icon.setAttribute('aria-hidden','true');
@@ -44,7 +51,7 @@ function render(){
    if(result){
      const remaining=Math.round(result.estimatedRemaining*10)/10;
      const count=node('p',undefined,'count');count.append(document.createTextNode('約 '+remaining.toLocaleString('ja-JP')),node('small',' '+meta.unit));card.append(node('p','推定残量','small'),count);
-     const track=node('div',undefined,'track'), fill=node('span');fill.style.width=(entry.stock?Math.min(100,100*result.estimatedRemaining/entry.stock):0)+'%';track.setAttribute('aria-hidden','true');track.append(fill);card.append(track);
+     const track=node('div',undefined,'track'), fill=node('span');fill.style.width=(entry.stock?Math.min(100,100*result.estimatedRemaining/entry.stock):0)+'%';track.setAttribute('aria-hidden','true');track.append(fill);card.append(track,node('p','確認時の在庫に対する推定残量の割合','bar-label'));
      const status=result.status==='check-stock'?'実際の残量を確認':result.status==='check-replenishment'?'補充を検討する時期です':'補充の目安まで '+result.daysUntilOrder.toLocaleString('ja-JP')+'日';
      card.append(node('p',status,'state '+(result.status==='enough'?'':'attention')),node('p','使い切り目安：'+result.daysUntilEmpty.toLocaleString('ja-JP')+'日後','small'));
    }else card.append(node('p',entry?'確認日を見直してください。':'在庫量と消費ペースを登録すると、補充の目安がわかります。','small'));
