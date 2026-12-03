@@ -6,6 +6,7 @@ The caller must supply groups selected for the current rendered category page.
 from datetime import datetime, timedelta
 from collections import Counter
 import re
+import json
 
 CATEGORY = 'garbage-bag-45l'
 
@@ -75,3 +76,38 @@ def snapshot(groups, rakuten_updated, yahoo_updated, now):
     return {**empty, 'status': 'available' if result else 'unavailable',
             'rakutenUpdatedAt': rakuten_updated.isoformat(),
             'yahooUpdatedAt': yahoo_updated.isoformat(), 'groups': result}
+
+
+def write_snapshot(site, groups, rakuten_updated, yahoo_updated, now):
+    """Export only groups with exactly one matching rendered anchor in this build."""
+    from bs4 import BeautifulSoup
+    payload = snapshot(groups, rakuten_updated, yahoo_updated, now)
+    page = site / 'categories' / CATEGORY / 'index.html'
+    if payload['groups'] and page.is_file():
+        doc = BeautifulSoup(page.read_text(encoding='utf-8'), 'html.parser')
+        verified = []
+        for row in payload['groups']:
+            matches = doc.find_all(id=row['anchor'])
+            if len(matches) != 1 or matches[0].name != 'h3':
+                continue
+            heading = matches[0]
+            card = heading.find_parent('article', class_='marketplace-product')
+            if card is None or heading.get_text() != row['title']:
+                continue
+            if any(card.get(key) != str(value) for key, value in {
+                'data-jan': row['jan'], 'data-pack': row['pack'],
+                'data-unit-amount': row['unitAmount'], 'data-unit': row['unit']
+            }.items()):
+                continue
+            verified.append(row)
+        payload['groups'] = verified
+    else:
+        payload['groups'] = []
+    payload['status'] = 'available' if payload['groups'] else 'unavailable'
+    assets = site / 'assets'
+    assets.mkdir(parents=True, exist_ok=True)
+    target = assets / 'replenishment-marketplace.json'
+    temp = target.with_suffix('.tmp')
+    temp.write_text(json.dumps(payload, ensure_ascii=False) + '\\n', encoding='utf-8')
+    temp.replace(target)
+    return payload
