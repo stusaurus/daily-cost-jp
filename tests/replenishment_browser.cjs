@@ -38,6 +38,14 @@ async function run(){
           const card=id=>page.locator('article[data-category="'+id+'"]');
           await page.goto(url);
           assert.equal(await page.locator('#stock-shelf article').count(),2);
+          assert.equal(await page.locator('#add-options button').count(),4);
+          await add(page,'garbage-bag-45l',14,7,3);
+          assert.match(await card('garbage-bag-45l').innerText(),/約 14 枚/);
+          assert.equal(await page.locator('#add-options button').count(),3);
+          assert.equal(await card('garbage-bag-45l').locator('a').getAttribute('href'),'https://stusaurus.github.io/daily-cost-jp/categories/garbage-bag-45l/');
+          await card('garbage-bag-45l').getByRole('button',{name:'登録を削除'}).click();
+          assert.equal(await page.locator('#add-options button').count(),4);
+          assert(await page.locator('#edit-garbage-bag-45l').evaluate(el=>document.activeElement===el));
           await add(page,'tissue',5,2,3);
           await add(page,'toilet-paper',2,4,3);
           assert.match(await card('tissue').innerText(),/補充の目安まで 14日/);
