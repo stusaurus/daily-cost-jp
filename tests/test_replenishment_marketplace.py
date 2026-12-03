@@ -29,6 +29,7 @@ class SnapshotTest(unittest.TestCase):
         self.assertEqual(row['quantity'], 30)
         self.assertEqual(row['anchor'], 'compare-' + JAN + '-3')
         self.assertEqual(row['title'], '45L 半透明 0.015mm 10枚 × 3パック')
+        self.assertEqual(row['specification'], '45L 半透明 0.015mm')
         self.assertEqual(row['offers'][1]['total'], 650)
         self.assertNotIn('url', row['offers'][0])
 
