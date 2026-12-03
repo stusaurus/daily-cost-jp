@@ -35,4 +35,14 @@ function selectPurchaseSets(groups, {jan, needed, maxCount} = {}) {
   return candidates.filter(c=>seen.get(c.anchor)===1)
     .sort((a,b)=>a.total-b.total||a.surplus-b.surplus||a.marketplace.localeCompare(b.marketplace));
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={selectPurchaseSets};
+function freshGroups(snapshot,now=Date.now()){
+  if(!snapshot||snapshot.version!==1||snapshot.category!=="garbage-bag-45l"||snapshot.status!=="available"||!Array.isArray(snapshot.groups)||!Number.isFinite(now))return [];
+  for(const field of ["rakutenUpdatedAt","yahooUpdatedAt"]){
+    const raw=snapshot[field];
+    if(typeof raw!=="string"||!/(?:Z|[+-]\d{2}:\d{2})$/.test(raw))return [];
+    const time=Date.parse(raw);
+    if(!Number.isFinite(time)||now-time>86400000||now-time< -300000)return [];
+  }
+  return snapshot.groups;
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={selectPurchaseSets,freshGroups};
