@@ -2,24 +2,27 @@
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>わが家のストック｜日用品コスパ比較・試作</title>
 <style>
 :root{font-family:system-ui,-apple-system,sans-serif;color:#233c35;background:#f6f5ef;line-height:1.65;font-size:16px}*{box-sizing:border-box}body{margin:0}main{max-width:900px;margin:auto;padding:24px clamp(14px,5vw,52px) 48px}h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,5vw,36px);letter-spacing:.035em}h2{font-size:19px}h3{font-size:17px}.eyebrow{font-size:12px;letter-spacing:.14em;color:#527369;font-weight:700}.hero{padding:22px 0 24px;border-bottom:1px solid #d9ddd2}.hero p:last-child{font-size:14px;color:#53645b;max-width:580px;margin-top:8px}.shelf{display:grid;gap:14px;margin:22px 0;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}.stock{min-width:0;background:#fff;border:1px solid #dce2d8;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px}.stock-head{display:flex;gap:12px;align-items:center}.symbol{width:48px;height:48px;border-radius:14px;background:#e5eee5;display:grid;place-items:center;flex-shrink:0}.symbol svg{width:34px;height:34px;fill:none;stroke:#426455;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}.small{font-size:13px;color:#59675e}.count{font-size:34px;line-height:1.15;font-weight:700;font-variant-numeric:tabular-nums}.count small{font-size:16px}.state{font-size:13px;font-weight:700;color:#315c44}.attention{color:#874f20}.track{height:8px;background:#e8ece5;border-radius:5px;overflow:hidden}.track span{height:100%;display:block;background:#63886c;border-radius:5px}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}button,a.action{min-height:44px;padding:9px 14px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #b7c4b7;border-radius:10px;font:inherit;cursor:pointer;font-size:14px;text-decoration:none;color:#29493a;background:#fff;overflow-wrap:anywhere}button.primary,a.primary{background:#315744;color:white;border-color:#315744}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #ac792e;outline-offset:3px}.form{background:#fff;border:1px solid #dce2d8;border-radius:18px;padding:20px}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin:16px 0}label{font-size:14px;font-weight:650;min-width:0}input{display:block;width:100%;margin-top:4px;padding:10px 8px;font:inherit;border:1px solid #b6c3b8;border-radius:9px;color:inherit;min-height:44px;background:white}#notice{margin-top:10px;min-height:1.6em;color:#794c24;font-size:14px}.foot{border-top:1px solid #d9ddd2;margin-top:22px;padding-top:14px;font-size:13px;color:#59675e}[hidden]{display:none!important}
- .replenishment{margin:18px 0 0;padding:14px 16px;border:1px solid #dce2d8;border-left:4px solid #63886c;background:#fff;border-radius:12px}.replenishment h2{font-size:17px}.replenishment ul{margin:8px 0 0;padding:0;list-style:none}.replenishment li{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 0;border-top:1px solid #e8ece5}.replenishment li:first-child{border-top:0}.shelf{margin:14px 0}.stock{padding:14px;gap:8px}.bar-label{font-size:12px;color:#59675e}.hero{padding:12px 0 16px}</style></head><body><main>
+ .replenishment{margin:18px 0 0;padding:14px 16px;border:1px solid #dce2d8;border-left:4px solid #63886c;background:#fff;border-radius:12px}.replenishment h2{font-size:17px}.replenishment ul{margin:8px 0 0;padding:0;list-style:none}.replenishment li{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 0;border-top:1px solid #e8ece5}.replenishment li:first-child{border-top:0}.shelf{margin:14px 0}.stock{padding:14px;gap:8px}.bar-label{font-size:12px;color:#59675e}.hero{padding:12px 0 16px}.add-shelf{margin:18px 0 0}.add-shelf h2{font-size:17px}.add-options{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.add-options button{font-size:14px;text-align:left}.compare-link{font-weight:650}.category-note{font-size:13px;color:#53645b}</style></head><body><main>
 <header class="hero"><p class="eyebrow">DAILY COST / STOCK ROOM</p><h1>わが家のストック</h1><p>残りを見える化して、必要なときに必要な分だけ。確認した在庫と使用ペースから、補充の目安を計算します。</p></header>
 <section class="replenishment" aria-labelledby="due-title"><h2 id="due-title">補充チェックリスト</h2><p id="due-note" class="small"></p><ul id="due-list"></ul></section>
 <div id="stock-shelf" class="shelf" aria-label="日用品の在庫"></div>
+<section id="add-shelf" class="add-shelf" aria-labelledby="add-title"><h2 id="add-title">ほかの日用品を追加</h2><p class="small">必要な品目だけ管理できます。</p><div id="add-options" class="add-options"></div></section>
 <section class="form" id="editor" hidden aria-labelledby="editor-title"><h2 id="editor-title">在庫を確認する</h2><form id="entry-form"><div class="fields">
 <label>確認した在庫（<span id="stock-unit"></span>）<input id="stock" type="number" min="0" max="1000" step="1" required inputmode="numeric"></label>
 <label>1週間の使用量（<span id="use-unit"></span>）<input id="weekly" type="number" min="0.01" max="1000" step="any" required inputmode="decimal"></label>
 <label>補充の余裕日数<input id="lead" type="number" min="0" max="60" step="1" required inputmode="numeric"></label>
 <label>在庫を確認した日<input id="observed" type="date" required></label></div>
-<p class="small">使用量はご家庭の実績を入力してください。0.5箱などの平均使用量も入力できます。前回の確認日が今日と異なる場合は、現在の在庫を数え直してください。</p><div class="actions" style="margin-top:12px"><button class="primary" type="submit">在庫を保存</button><button id="cancel" type="button">閉じる</button></div></form></section>
+<p id="category-note" class="category-note"></p><p class="small">使用量はご家庭の実績を入力してください。0.5箱などの平均使用量も入力できます。前回の確認日が今日と異なる場合は、現在の在庫を数え直してください。</p><div class="actions" style="margin-top:12px"><button class="primary" type="submit">在庫を保存</button><button id="cancel" type="button">閉じる</button></div></form></section>
 <p id="notice" role="status" aria-live="polite"></p>
-<p class="foot">試作版。情報はこのブラウザに保存します。別端末との同期・通知機能はありません。残量は推定で、実際の在庫や配送日を保証しません。ロールの長さ・箱の組数が変わる場合は使用量を見直してください。<noscript>操作にはJavaScriptが必要です。</noscript></p>
+<p class="foot">試作版。情報はこのブラウザに保存します。別端末との同期・通知機能はありません。残量は推定で、実際の在庫や配送日を保証しません。容量・規格・使用ペースが変わる場合は、在庫と使用量を見直してください。<noscript>操作にはJavaScriptが必要です。</noscript></p>
 </main><script src="../../scripts/replenishment_model.js"></script><script>
 'use strict';
 (() => {
 const KEY='daily_cost_replenishment_v1', shelf=document.getElementById('stock-shelf'), editor=document.getElementById('editor'), form=document.getElementById('entry-form'), notice=document.getElementById('notice');
 const stock=document.getElementById('stock'), weekly=document.getElementById('weekly'), lead=document.getElementById('lead'), observed=document.getElementById('observed');
 let entries=[], current=null;
+const starters=new Set(['tissue','toilet-paper']);
+const categoryNotes={tissue:'普段使う箱の組数が変わったら使用量を見直してください。','toilet-paper':'普段使うロールの長さや重ね数が変わったら使用量を見直してください。','garbage-bag-45l':'45Lのゴミ袋だけを数えてください。',mask:'普段使うサイズ・種類だけを数えてください。','floor-sheet':'ドライ・ウェットなど、普段使う同じ種類を数えてください。',toothbrush:'未使用の予備を数え、1週間あたりの交換本数を入力してください。'};
 function today(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
 try{entries=decode(localStorage.getItem(KEY));}catch(_){notice.textContent='保存情報を読み込めません。タブ内で利用できます。';}
 function node(tag,text,cls){const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el;}
@@ -28,6 +31,7 @@ function button(text,fn,cls){const b=node('button',text,cls);b.type='button';b.a
 function openEditor(category){
  current=category;const meta=CATEGORIES[category], old=entries.find(e=>e.category===category);
  document.getElementById('editor-title').textContent=meta.label+'の在庫を確認する';
+ document.getElementById('category-note').textContent=categoryNotes[category];
  document.getElementById('stock-unit').textContent=meta.unit;document.getElementById('use-unit').textContent=meta.unit;
  stock.value=old?old.stock:'';weekly.value=old?old.weeklyUse:'';lead.value=old?old.leadDays:3;
  observed.max=today();observed.value=today();if(old&&old.observedDate!==today())stock.value='';editor.hidden=false;stock.focus();editor.scrollIntoView({block:'nearest'});
@@ -41,12 +45,16 @@ function render(){
  const due=rows.filter(row=>priority(row)<=1),list=document.getElementById('due-list');list.replaceChildren();
  document.getElementById('due-note').textContent=due.length?due.length+'品目を確認しましょう。実際の在庫を確認してから購入を検討してください。':entries.length?'現在の推定では補充を急ぐ登録品はありません。':'在庫を登録すると、確認が必要な品目がここに並びます。';
  for(const row of due){const li=node('li'),text=node('div');text.append(node('strong',row.meta.label),node('p',!row.result||row.result.status==='check-stock'?'実際の残量・確認日を確認':'補充の目安に到達','small'));li.append(text,button('在庫を確認',()=>openEditor(row.category)));list.append(li);}
+ const addShelf=document.getElementById('add-shelf'),addOptions=document.getElementById('add-options');addOptions.replaceChildren();
+ const unregistered=rows.filter(row=>!row.entry&&!starters.has(row.category));
+ addShelf.hidden=unregistered.length===0;
+ for(const row of unregistered){const add=button('+ '+row.meta.label,()=>openEditor(row.category));add.id='edit-'+row.category;addOptions.append(add);}
  shelf.replaceChildren();
- for(const {category,meta,entry,result} of rows){
+ for(const {category,meta,entry,result} of rows.filter(row=>row.entry||starters.has(row.category))){
    const card=node('article',undefined,'stock');card.dataset.category=category;
    const head=node('div',undefined,'stock-head'), icon=node('div',undefined,'symbol');
    icon.setAttribute('aria-hidden','true');
-   icon.innerHTML=category==='tissue'?'<svg viewBox="0 0 40 40"><path d="M5 21h30v13H5zM5 21l6-7h18l6 7M15 19l-2-9 9 4 5-9 1 14M13 24h14"/></svg>':'<svg viewBox="0 0 40 40"><ellipse cx="20" cy="10" rx="12" ry="5"/><ellipse cx="20" cy="10" rx="4" ry="2"/><path d="M8 10v20c0 7 24 7 24 0V10M32 22h5v12h-8"/></svg>';
+   icon.innerHTML=category==='tissue'?'<svg viewBox="0 0 40 40"><path d="M5 21h30v13H5zM5 21l6-7h18l6 7M15 19l-2-9 9 4 5-9 1 14M13 24h14"/></svg>':category==='toilet-paper'?'<svg viewBox="0 0 40 40"><ellipse cx="20" cy="10" rx="12" ry="5"/><ellipse cx="20" cy="10" rx="4" ry="2"/><path d="M8 10v20c0 7 24 7 24 0V10M32 22h5v12h-8"/></svg>':'<svg viewBox="0 0 40 40"><path d="M7 12h26v22H7zM7 12l6-6h14l6 6M15 12v9h10v-9M13 28h14"/></svg>';
    const heading=node('div');heading.append(node('h3',meta.label),node('p',entry?'確認日 '+entry.observedDate:'まだ登録していません','small'));head.append(icon,heading);card.append(head);
    if(result){
      const remaining=Math.round(result.estimatedRemaining*10)/10;
@@ -57,7 +65,7 @@ function render(){
    }else card.append(node('p',entry?'確認日を見直してください。':'在庫量と消費ペースを登録すると、補充の目安がわかります。','small'));
    const actions=node('div',undefined,'actions'), edit=button(entry?'在庫を更新':'在庫を登録',()=>openEditor(category),'primary');edit.id='edit-'+category;actions.append(edit);
    if(entry){
-     const link=node('a',meta.label+'の価格比較','action');link.href='https://stusaurus.github.io/daily-cost-jp/categories/'+category+'/';actions.append(link);
+     const link=node('a','価格比較へ','action compare-link');link.setAttribute('aria-label',meta.label+'の価格比較へ');link.href='https://stusaurus.github.io/daily-cost-jp/categories/'+category+'/';actions.append(link);
      actions.append(button('登録を削除',()=>{if(!window.confirm(meta.label+'の在庫情報を削除しますか？'))return;entries=entries.filter(e=>e.category!==category);const wasEditing=current===category;if(wasEditing){editor.hidden=true;current=null;}render();if(persist())notice.textContent='登録を削除しました。';if(current===null)document.getElementById('edit-'+category)?.focus();}));
    }
    card.append(actions);shelf.append(card);
