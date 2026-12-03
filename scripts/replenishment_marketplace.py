@@ -108,6 +108,6 @@ def write_snapshot(site, groups, rakuten_updated, yahoo_updated, now):
     assets.mkdir(parents=True, exist_ok=True)
     target = assets / 'replenishment-marketplace.json'
     temp = target.with_suffix('.tmp')
-    temp.write_text(json.dumps(payload, ensure_ascii=False) + '\\n', encoding='utf-8')
+    temp.write_text(json.dumps(payload, ensure_ascii=False) + '\n', encoding='utf-8')
     temp.replace(target)
     return payload
