@@ -5,9 +5,14 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const root=path.resolve(__dirname,'..');
-const allowed=new Set(['/prototypes/replenishment/index.html','/scripts/replenishment_model.js']);
+const allowed=new Set(['/prototypes/replenishment/index.html','/scripts/replenishment_model.js','/scripts/replenishment_purchase_sets.js']);
 const server=http.createServer((req,res)=>{
   const url=new URL(req.url,'http://localhost');
+  if(url.pathname==='/assets/replenishment-marketplace.json'){
+    const jan='4562345603538',now=new Date().toISOString();
+    res.setHeader('Content-Type','application/json; charset=utf-8');
+    return res.end(JSON.stringify({version:1,category:'garbage-bag-45l',status:'available',rakutenUpdatedAt:now,yahooUpdatedAt:now,groups:[{category:'garbage-bag-45l',jan,unit:'枚',unitAmount:10,pack:3,quantity:30,title:'TEST 45L 30枚',anchor:'compare-'+jan+'-3',offers:[{marketplace:'rakuten',price:700,shipping:0,total:700},{marketplace:'yahoo',price:650,shipping:0,total:650}]}]}));
+  }
   if(!allowed.has(url.pathname)){res.writeHead(404);return res.end();}
   res.setHeader('Content-Type',url.pathname.endsWith('.js')?'application/javascript; charset=utf-8':'text/html; charset=utf-8');
   res.end(fs.readFileSync(path.join(root,url.pathname.slice(1))));
@@ -46,6 +51,23 @@ async function run(){
           await card('garbage-bag-45l').getByRole('button',{name:'登録を削除'}).click();
           assert.equal(await page.locator('#add-options button').count(),4);
           assert(await page.locator('#edit-garbage-bag-45l').evaluate(el=>document.activeElement===el));
+          await add(page,'garbage-bag-45l',0,12,3);
+          await page.locator('#set-panel').waitFor({state:'visible'});
+          await page.locator('#set-jan option[value="4562345603538"]').waitFor({state:'attached'});
+          await page.locator('#set-jan').selectOption('4562345603538');
+          await page.locator('#set-max').fill('50');
+          await page.locator('#set-form button').click();
+          assert.equal(await page.locator('#set-results article').count(),2);
+          assert.match(await page.locator('#set-results article').first().innerText(),/650円/);
+          assert.match(await page.locator('#set-results article').first().innerText(),/6枚/);
+          assert.match(await page.locator('#set-results a').first().getAttribute('href'),/#compare-4562345603538-3$/);
+          await page.screenshot({path:'qa-replenishment/'+type.name()+'-'+width+'-sets.png',fullPage:true});
+          await page.locator('#set-max').fill('25');
+          await page.locator('#set-form button').click();
+          assert.equal(await page.locator('#set-results article').count(),0);
+          assert.match(await page.locator('#set-status').innerText(),/条件に合う販売セットは見つかりません/);
+          await card('garbage-bag-45l').getByRole('button',{name:'登録を削除'}).click();
+          assert.equal(await page.locator('#set-panel').isVisible(),false);
           await add(page,'tissue',5,2,3);
           await add(page,'toilet-paper',2,4,3);
           assert.match(await card('tissue').innerText(),/補充の目安まで 14日/);
