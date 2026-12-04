@@ -11,7 +11,7 @@ from marketplace_offers import (AMBIGUOUS, CAPACITY, CATALOG_UNITS, Product,
                                count_title, explicit_jans, first, known_shipping, package_quantity,
                                rakuten_offer, rakuten_product_link, valid_jan, yahoo_offer)
 from product_display import clean_display_name
-from product_quality import category_rejection, kitchen_roll_package
+from product_quality import category_rejection, kitchen_roll_package, restricted_purchase
 from sale_quantity import normalize, parse_sale_quantity
 from yahoo_shopping import YahooUnavailable, safe_url
 
@@ -77,6 +77,7 @@ def source_evidence(raw, row):
     title, caption = raw.get("itemName"), raw.get("itemCaption")
     if (raw.get("availability") != 1 or raw.get("postageFlag") != 0
             or not isinstance(caption, str) or not caption.strip() or not isinstance(title, str)
+            or restricted_purchase(title + " " + caption)
             or not known_shipping(title + " " + caption) or UNSAFE.search(normalize(title + " " + caption))
             or not rakuten_product_link(row.get("url"), row.get("item_code"))):
         return None

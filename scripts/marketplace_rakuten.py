@@ -5,7 +5,7 @@ from time import sleep
 from urllib.error import HTTPError, URLError
 
 from marketplace_offers import known_shipping, rakuten_offer
-from product_quality import VERSION, parsed_quantity
+from product_quality import VERSION, parsed_quantity, restricted_purchase
 
 
 def exact_rakuten_row(category, code, source, product):
@@ -16,7 +16,8 @@ def exact_rakuten_row(category, code, source, product):
     caption = source.get("itemCaption")
     if (source.get("availability") != 1 or source.get("postageFlag") != 0
             or type(price) is not int or price <= 0 or not isinstance(name, str)
-            or not isinstance(caption, str) or not known_shipping(f"{name} {caption}")):
+            or not isinstance(caption, str) or restricted_purchase(f"{name} {caption}")
+            or not known_shipping(f"{name} {caption}")):
         return None
     quantity = parsed_quantity(category, name)
     if not quantity or quantity["confidence"] < 0.84:
