@@ -197,7 +197,8 @@ class MarketplaceTest(unittest.TestCase):
         self.assertEqual(rakuten_offer("coffee", row, profile)[0], 6)
         self.assertAlmostEqual(row["unit_price"], 5472 / 16.8)
         for changes in ({"postageFlag": 1}, {"availability": 0}, {"itemCode": "other:10000000"},
-                        {"itemCaption": "沖縄への送料は別途料金です"}, {"itemName": title + " 挽き方が選べる"},
+                        {"itemCaption": "沖縄への送料は別途料金です"}, {"itemCaption": "個人宅届け不可"},
+                        {"itemCaption": "法人（会社・企業）様限定"}, {"itemName": title + " 挽き方が選べる"},
                         {"itemName": title.replace("280g", "240g")}, {"itemName": title + "×2ケース"}):
             self.assertIsNone(exact_rakuten_row("coffee", code, item | changes, profile))
         fresh, status = refresh_exact("coffee", [profile], fetch=lambda _: [{"Item": item}])
@@ -226,6 +227,17 @@ class MarketplaceTest(unittest.TestCase):
             self.assertIsNone(package_quantity("mask", title + " " + variant, profile))
         self.assertIsNone(package_quantity("mask", title.replace("60枚", "40枚"), profile))
         self.assertEqual(price_unit("mask", profile), (1, 1, "1枚"))
+
+    def test_yahoo_description_restrictions_are_not_household_offers(self):
+        client = MockYahoo()
+        for field in ("headLine", "description"):
+            for value in ("個人宅届け不可", "法人（会社・企業）様限定"):
+                reasons = __import__("collections").Counter()
+                self.assertIsNone(yahoo_offer("laundry", yahoo(**{field: value}), PRODUCT,
+                                              client.affiliate_link, rejection_reasons=reasons))
+                self.assertEqual(reasons["yahoo_restricted_purchase"], 1)
+        self.assertIsNotNone(yahoo_offer("laundry", yahoo(description="業務用・個人宅配送可"),
+                                         PRODUCT, client.affiliate_link))
 
     def test_yahoo_item_and_affiliate_identity(self):
         client = MockYahoo()

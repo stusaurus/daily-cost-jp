@@ -8,7 +8,7 @@ from urllib.error import HTTPError, URLError
 
 from marketplace_discovery import UNKNOWN_PACK, UNSAFE, source_evidence
 from marketplace_offers import AMBIGUOUS, explicit_jans, known_shipping, valid_jan
-from product_quality import category_rejection, filter_items
+from product_quality import category_rejection, filter_items, restricted_purchase
 from sale_quantity import normalize
 from yahoo_shopping import YahooUnavailable
 
@@ -108,7 +108,7 @@ def yahoo_leads(category, hits, affiliate_link):
         if (not valid_jan(jan) or len(jan) != 13 or len(set(jan)) <= 1
                 or not isinstance(title, str) or category_rejection(category, title)
                 or explicit_jans(title) - {jan} or UNSAFE.search(terms) or AMBIGUOUS.search(normalize(title))
-                or UNKNOWN_PACK.search(normalize(title)) or not known_shipping(terms)
+                or UNKNOWN_PACK.search(normalize(title)) or restricted_purchase(terms) or not known_shipping(terms)
                 or hit.get("inStock") is not True or hit.get("condition") != "new"
                 or not isinstance(shipping, dict) or shipping.get("code") != 2
                 or not isinstance(label, dict) or label.get("taxable") is not True
