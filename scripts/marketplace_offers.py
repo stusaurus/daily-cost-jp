@@ -5,7 +5,7 @@ import math
 import re
 from urllib.parse import parse_qs
 
-from product_quality import category_rejection, kitchen_roll_package
+from product_quality import category_rejection, kitchen_roll_package, restricted_purchase
 from sale_quantity import normalize, parse_sale_quantity
 from comparison_units import toilet_ply_length
 from yahoo_shopping import safe_url
@@ -331,6 +331,9 @@ def yahoo_offer(category, hit, product, affiliate_link, *, rejection_reasons=Non
         record(*failures)
         return None
     terms = " ".join(str(hit.get(key) or "") for key in ("name", "headLine", "description"))
+    if restricted_purchase(terms):
+        record("yahoo_restricted_purchase")
+        return None
     shipping = 0 if isinstance(shipping_data, dict) and shipping_data.get("code") == 2 and known_shipping(terms) else None
     if shipping is None:
         if not isinstance(shipping_data, dict) or shipping_data.get("code") != 2:
