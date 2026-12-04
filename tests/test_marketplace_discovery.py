@@ -144,6 +144,36 @@ class AutomaticDiscovery(unittest.TestCase):
         self.assertEqual(review_text("contact@example.test"), "")
         self.assertEqual(review_text("商品A\n商品B"), "商品A 商品B")
 
+    def test_household_bag_review_samples_only_for_small_sets_and_no_admission_change(self):
+        from types import SimpleNamespace
+        from unittest.mock import Mock, patch
+        category = "garbage-bag-45l"
+        profile = SimpleNamespace(jan="4974824122612", amount=50, unit="枚", roll_length_m=None)
+        row = {"name": "45L 半透明 NK-504 50枚", "master_name": "NK-504 50枚"}
+        client = Mock()
+        client.search.return_value = [{"janCode": profile.jan, "name": "45L 半透明 NK-504 50枚 別表記",
+                                       "description": "PRIVATE", "brand": {}}]
+        for count in (1, 2, 3, 20):
+            with self.subTest(count=count), \
+                    patch("marketplace_discovery.candidates", return_value=[[(row, profile, (count, None))]]), \
+                    patch("marketplace_discovery.package_quantity", return_value=count), \
+                    patch("marketplace_discovery.comparable_names", return_value=False), \
+                    patch("marketplace_discovery.master_identity", return_value=False):
+                samples = []
+                groups, reports = discover({}, {category: []}, client, review_samples=samples)
+                plain_groups, plain_reports = discover({}, {category: []}, client)
+                self.assertEqual(groups, plain_groups)
+                self.assertEqual(reports, plain_reports)
+                self.assertFalse(groups[category])
+                self.assertEqual(len(samples), int(count <= 2))
+                self.assertNotIn("PRIVATE", str(samples))
+                self.assertNotIn("rakuten_title", str(reports))
+                if samples:
+                    self.assertEqual(samples[0]["pack"], count)
+                    self.assertEqual(samples[0]["amount"], 50)
+        self.assertEqual(client.search.call_count, 8)
+        client.affiliate_link.assert_not_called()
+
     def test_verified_cotton_title_alias_is_exact_jan_and_title_only(self):
         from marketplace_discovery import comparable_names, verified_cotton_title_alias
         jan = "4976558003885"
