@@ -70,6 +70,19 @@ class ProductQualityTests(unittest.TestCase):
             self.assertEqual(quality.category_rejection('garbage-bag-45l', f'ゴミ袋45L100枚【{label}】'), 'restricted_purchase')
         self.assertTrue(quality.category_is_suitable('garbage-bag-45l', '業務用 ゴミ袋45L100枚'))
 
+    def test_observed_household_delivery_restriction(self):
+        observed = '【送料無料】【個人宅届け不可】【法人（会社・企業）様限定】ゴミ袋エコノミー 半透明 45L 1パック(100枚)'
+        for title in (observed, 'ゴミ袋45L100枚 法人（会社・企業）様限定',
+                      'ゴミ袋45L100枚 個人宅届け不可',
+                      'ゴミ袋45L100枚 個人宅へのお届け不可',
+                      'ゴミ袋45L100枚 個人宅に配送できません'):
+            with self.subTest(title=title):
+                self.assertEqual(quality.category_rejection('garbage-bag-45l', title), 'restricted_purchase')
+        for title in ('業務用 ゴミ袋45L100枚', 'ゴミ袋45L100枚 法人・個人宅配送可',
+                      'ゴミ袋45L100枚 個人宅お届け可能'):
+            self.assertTrue(quality.category_is_suitable('garbage-bag-45l', title), title)
+
+
     def test_laundry_attackzero_three_types_are_not_one_fixed_quantity(self):
         # Iris Plaza's six-pack listing offers regular, indoor-dry and drum
         # varieties; their capacities are not identical (1460g/1540g).
