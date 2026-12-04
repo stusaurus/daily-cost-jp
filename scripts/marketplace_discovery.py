@@ -19,7 +19,7 @@ from yahoo_shopping import YahooUnavailable, safe_url
 PER_CATEGORY = 24
 BUILD_BUDGET = 300
 # CI-only, deliberately bounded evidence for currently sparse categories.
-REVIEW_CATEGORIES = {"toilet-paper", "tissue", "coffee", "kitchen-paper", "cotton-swab"}
+REVIEW_CATEGORIES = {"toilet-paper", "tissue", "coffee", "kitchen-paper", "cotton-swab", "garbage-bag-45l"}
 REVIEW_PER_CATEGORY = 4
 REVIEW_PER_JAN = 2
 
@@ -273,7 +273,8 @@ def compare_jan(category, entries, hits, client, report, *, review_samples=None)
                                      brand.get("name") if isinstance(brand, dict) else "", category)
                     and not master_identity(row, name, profile, category)):
                 report["reasons"]["variant_needs_review"] += 1
-                if review_samples is not None and len(review_samples) < REVIEW_PER_JAN:
+                if (review_samples is not None and len(review_samples) < REVIEW_PER_JAN
+                        and (category != "garbage-bag-45l" or profile.unit == "枚" and 0 < profile.amount * count <= 100)):
                     sample = review_sample(category, row, profile, count, name, brand)
                     if sample["rakuten_title"] and sample["yahoo_title"] and sample not in review_samples:
                         review_samples.append(sample)
