@@ -37,12 +37,18 @@ DISCOVERY_QUERIES = {
     "toilet-paper": (("トイレットロール", "トイレットペーパー"), ("トイレットペーパー ダブル 12ロール", "トイレットペーパー シングル 12ロール")),
     "water": (("ミネラルウォーター", "天然水"), ("天然水 2L 6本", "ミネラルウォーター 500ml 24本")),
     "paper-towel": (("ペーパータオル", "ハンドタオル ペーパー"), ("ペーパータオル 200枚", "ペーパータオル 小判 200枚")),
-    "garbage-bag-45l": (("ごみ袋 45L", "ポリ袋 45L"), ("ごみ袋 45L 30枚", "ポリ袋 45L 半透明 100枚")),
+    "garbage-bag-45l": (("ごみ袋 45L", "ポリ袋 45L"), ("ごみ袋 45L 10枚 単品", "ごみ袋 45L 30枚", "ゴミ袋 45L 50枚", "ポリ袋 45L 半透明 100枚")),
     "mask": (("不織布 マスク", "プリーツ 不織布マスク"), ("不織布マスク ふつう 30枚", "不織布マスク 小さめ 50枚")),
     "cotton-swab": (("紙軸 綿棒", "抗菌 綿棒"), ("紙軸 綿棒 200本", "ベビー 綿棒 紙軸")),
     "wet-wipes": (("除菌 ウェットティッシュ", "除菌 ウェットシート"), ("除菌 ウェットティッシュ 詰め替え 80枚", "ノンアルコール 除菌 ウェットティッシュ")),
 }
 PRIORITY_SEARCH = {"tissue", "coffee", "toothbrush", "kitchen-paper", "sink-net"}
+
+
+def needs_retail_search(category, targeted):
+    # A category may have plenty of wholesale comparisons but no household packs.
+    # Reserve one existing speculative lookup for 45L bags even at >=5 matches.
+    return category == "garbage-bag-45l" or (targeted and category in PRIORITY_SEARCH)
 
 
 def retail_query(category, day):
@@ -202,7 +208,7 @@ def extend_pool(pool, include, *, directory, listings, normalize_item, categorie
             info["yahoo_only_lookups"] = min(len(additional), YAHOO_SEEDS_PER_CATEGORY)
             protected = historical | set(recovery) | (keyword_hits or {}).get(category, {}).keys()
             requests = [(seed["jan"], seed) for seed in selected]
-            if retail and targeted and category in PRIORITY_SEARCH:
+            if retail and needs_retail_search(category, targeted):
                 # Replace only a speculative directory JAN. Keep every
                 # previous winner, recovery candidate and two-market lead.
                 for index in range(len(selected) - 1, -1, -1):
