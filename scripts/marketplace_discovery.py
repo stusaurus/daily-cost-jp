@@ -201,9 +201,27 @@ def verified_coffee_title_alias(left, right, jan, category):
     return key(left) in known and key(right) in known
 
 
+def verified_garbage_title_alias(left, right, jan, category):
+    # 2026-12-04 CI name-review evidence: NK-504, 45L, 50 sheets,
+    # translucent, 0.012mm. Accept only these complete observed titles.
+    # Quantity, live availability, shipping and purchase terms remain independent gates.
+    if category != "garbage-bag-45l" or jan != "4974824122612":
+        return False
+    def key(name):
+        return re.sub(r"\s+", "", normalize(name).lower())
+    known = {
+        key("【P最大13倍★スーパーSALE期間限定】ゴミ袋 45L 50枚入 半透明 強化 ブレンドパック NK-504 薄手 厚さ：0.012mm ごみ袋 45リットル"),
+        key("ゴミ袋 45L 50枚入 半透明 強化 ブレンドパック NK-504 薄手 厚さ：0.012mm ごみ袋 45リットル 業務用 爆買 ブラックフライデー"),
+        key("ゴミ袋 45L 50枚入 半透明 強化 ブレンドパック NK-504 薄手 厚さ：0.012mm ごみ袋 45リットル ブラックフライデー"),
+        key("ゴミ袋 45L 50枚入 半透明 強化 ブレンドパック NK-504 薄手 厚さ：0.012mm ごみ袋 45リットル"),
+    }
+    return key(left) in known and key(right) in known
+
+
 def comparable_names(left, right, jan, brand, category=None):
     if (verified_cotton_title_alias(left, right, jan, category)
-            or verified_coffee_title_alias(left, right, jan, category)):
+            or verified_coffee_title_alias(left, right, jan, category)
+            or verified_garbage_title_alias(left, right, jan, category)):
         return True
     first_name, second_name = identity_text(left, jan, category), identity_text(right, jan, category)
     if isinstance(brand, str) and len(brand.strip()) >= 2:

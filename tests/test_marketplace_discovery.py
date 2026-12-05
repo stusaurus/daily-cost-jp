@@ -174,6 +174,29 @@ class AutomaticDiscovery(unittest.TestCase):
         self.assertEqual(client.search.call_count, 8)
         client.affiliate_link.assert_not_called()
 
+    def test_verified_nk504_alias_only_observed_50_sheet_titles(self):
+        from marketplace_discovery import comparable_names, verified_garbage_title_alias
+        from marketplace_offers import Product, package_quantity
+        category = "garbage-bag-45l"
+        jan = "4974824122612"
+        left = "【P最大13倍★スーパーSALE期間限定】ゴミ袋 45L 50枚入 半透明 強化 ブレンドパック NK-504 薄手 厚さ：0.012mm ごみ袋 45リットル"
+        right = "ゴミ袋 45L 50枚入 半透明 強化 ブレンドパック NK-504 薄手 厚さ：0.012mm ごみ袋 45リットル 業務用 爆買 ブラックフライデー"
+        short = "ゴミ袋 45L 50枚入 半透明 強化 ブレンドパック NK-504 薄手 厚さ：0.012mm ごみ袋 45リットル ブラックフライデー"
+        profile = Product(jan, "ゴミ袋 45L 50枚入 半透明 強化 ブレンドパック NK-504 薄手 厚さ：0.012mm ごみ袋 45リットル", 50, "枚", (), "")
+        for name in (right, short):
+            self.assertTrue(comparable_names(left, name, jan, "", category))
+            self.assertEqual(package_quantity(category, name, profile), 1)
+        self.assertEqual(package_quantity(category, left, profile), 1)
+        self.assertFalse(verified_garbage_title_alias(left, right, jan, "mask"))
+        self.assertFalse(verified_garbage_title_alias(left, right, "4562121171152", category))
+        for wrong in (right.replace("NK-504", "NK-505"), right.replace("0.012mm", "0.015mm"),
+                      right.replace("半透明", "乳白"), right.replace("45L", "30L"),
+                      right.replace("50枚", "100枚"), right + " ×2袋",
+                      right + " 法人限定", right + " 個人宅届け不可"):
+            self.assertFalse(verified_garbage_title_alias(left, wrong, jan, category), wrong)
+        self.assertNotEqual(package_quantity(category, right.replace("50枚", "100枚"), profile), 1)
+        self.assertIsNone(package_quantity(category, right + " 法人限定", profile))
+
     def test_verified_cotton_title_alias_is_exact_jan_and_title_only(self):
         from marketplace_discovery import comparable_names, verified_cotton_title_alias
         jan = "4976558003885"
