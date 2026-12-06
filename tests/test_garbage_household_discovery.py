@@ -19,7 +19,7 @@ class HouseholdDiscoveryTest(unittest.TestCase):
         self.assertFalse(needs_retail_search('tissue', False))
         self.assertTrue(needs_retail_search('tissue', True))
         self.assertFalse(needs_retail_search('mask', True))
-        queries = {retail_query(CATEGORY, day) for day in range(4)}
+        queries = {retail_query(CATEGORY, day) for day in range(6)}
         self.assertEqual(len(queries), 4)
         for amount in (10, 30, 50, 100):
             self.assertTrue(any(f'{amount}枚' in q for q in queries))
