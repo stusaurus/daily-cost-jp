@@ -9,7 +9,6 @@ from datetime import datetime, timezone
 from html import escape
 from pathlib import Path
 
-from purchase_edition import install_stylesheet
 
 SITE = Path("site")
 SITE_URL = "https://stusaurus.github.io/daily-cost-jp/"
@@ -255,6 +254,8 @@ def verified_picks(site: Path) -> str:
 
 
 def build(site: Path = SITE) -> None:
+    from purchase_edition import install_stylesheet
+
     category = site / "categories/laundry/index.html"
     if not category.is_file():
         raise RuntimeError("laundry category missing; do not publish orphan page")
