@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from html import escape
 from pathlib import Path
 
-
+from purchase_edition import install_stylesheet
 
 SITE = Path("site")
 SITE_URL = "https://stusaurus.github.io/daily-cost-jp/"
@@ -260,7 +260,8 @@ def build(site: Path = SITE) -> None:
         raise RuntimeError("laundry category missing; do not publish orphan page")
     page = site / DEST / "index.html"
     page.parent.mkdir(parents=True, exist_ok=True)
-    page.write_text(PAGE.replace("<!-- verified laundry presets -->", verified_picks(site)), encoding="utf-8")
+    style = f'<link rel="stylesheet" href="{install_stylesheet(site)}">'
+    page.write_text(PAGE.replace("</head>", style + "</head>").replace("<!-- verified laundry presets -->", verified_picks(site)), encoding="utf-8")
     script = Path(__file__).resolve().parent / "assets/laundry-per-wash.js"
     assets = site / "assets"
     assets.mkdir(parents=True, exist_ok=True)

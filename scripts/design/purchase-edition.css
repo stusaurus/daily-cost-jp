@@ -1,0 +1,83 @@
+/* Paper, warm white and forest ink from the home still life. */
+.edition-jumps { display:flex; flex-wrap:wrap; gap:6px 18px; }
+.edition-jumps a, .edition-guide-link, .edition-details summary {
+  display:inline-flex; align-items:center; min-height:44px; color:#365747; font-size:.9rem;
+}
+.edition-details summary { display:list-item; align-content:center; cursor:pointer; text-decoration:underline; text-underline-offset:4px; }
+.edition-details p { margin:0 0 12px; overflow-wrap:anywhere; }
+.edition-details { border:0; padding:0; background:transparent; }
+.lab-daily .deal-card { border-top:1px solid #afb6a6; }
+.lab-daily .deal-body { min-width:0; }
+.lab-daily .deal-body h2 { display:block; margin:.4em 0; line-height:1.45; overflow-wrap:anywhere; }
+.lab-daily .price-panel { background:#fffdf8; border-block:1px solid #ced2c6; padding:12px 16px; }
+.lab-daily .price-panel p { margin:2px 0; }
+.lab-daily .deal-purchase, .marketplace-totals dd, .purchase-summary strong,
+#purchase-tool-panel strong, .result-item strong { font-variant-numeric:tabular-nums; }
+.lab-daily .deal-actions { margin:10px 0 0; }
+.lab-daily .deal-details { margin:0 0 10px; }
+.product-tools button[aria-pressed="true"], .comparison-panel-actions button[aria-expanded="true"] {
+  background:#e3ebe0; border-color:#536c59; color:#233a30;
+}
+#purchase-tool-panel li, #guide-offers article { padding:16px; border:1px solid #cdd2c5; background:#fffdf8; }
+#purchase-tool-panel li { display:flow-root; margin-block:8px; overflow-wrap:anywhere; }
+#purchase-tool-panel .comparison-photo { float:inline-end; object-fit:contain; width:76px; height:76px; margin-inline-start:12px; }
+#guide-offers article > p:first-of-type strong { font:600 1.55rem/1.4 var(--serif); color:#365747; }
+#guide-offers .cta.primary, #purchase-tool-panel li a { display:inline-flex; align-items:center; min-height:44px; }
+#marketplace-comparison .marketplace-totals dd { font-family:var(--serif); }
+#wash-result .result-item { border-top:2px solid #69816b; background:#fffdf8; }
+#wash-result .result-item strong { color:#314c3c; }
+#wash-result .purchase-horizon { padding:clamp(12px,3vw,26px); background:#f2f2e9; }
+#wash-result .purchase-horizon h3 { font-family:Georgia,"Yu Mincho",serif; }
+@media(max-width:600px) {
+  .lab-daily .art-page-header { padding-block:14px; }
+  .lab-daily .art-page-header .eyebrow { margin-top:6px; }
+  .lab-daily .art-page-header h1 { font-size:clamp(23px,6vw,31px); margin:6px 0; }
+  .lab-daily main { padding-top:0; }
+  .lab-daily .deal-card { display:grid; grid-template-columns:76px minmax(0,1fr); gap:2px 12px; padding:18px 0; }
+  .lab-daily .deal-body { display:contents; }
+  .lab-daily .deal-body > * { grid-column:1/-1; min-width:0; }
+  .lab-daily .deal-visual { grid-column:1; grid-row:1/4; width:76px; height:90px; padding:4px; position:relative; }
+  .lab-daily .deal-image { width:100%; height:82px; }
+  .lab-daily .deal-rank { inset:0 auto auto 0; font-size:12px; }
+  .lab-daily .deal-body > :is(.deal-topline,.discount-note,h2) { grid-column:2; }
+  .lab-daily .deal-topline { gap:2px 8px; }
+  .lab-daily .deal-body h2 { font-size:16px; }
+  .lab-daily .deal-body .price-panel { margin-top:6px; }
+  .lab-daily .deal-actions .buy-button { min-height:46px; }
+  #wash-result .result-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+  #wash-result .result-item { padding:8px; min-width:0; overflow-wrap:anywhere; }
+}
+#guide-offers article { display:flow-root; }
+.edition-photo { float:inline-end; width:clamp(66px,15vw,104px); height:auto; aspect-ratio:1; object-fit:contain; margin-inline-start:14px; background:white; }
+.lab-daily .deal-visual { inset:auto; }
+.lab-daily .deal-actions .buy-button, #guide-offers article .cta.primary,
+#purchase-tool-panel li a { background:#365747; border:1px solid #365747; color:white; padding:10px 16px; justify-content:center; text-decoration:none; }
+.lab-daily .price-panel .unit-price { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px; }
+.lab-daily .price-panel .deal-purchase { font-size:1rem; font-weight:650; color:#29332e; }
+#marketplace-comparison .marketplace-product { background:#fffdf8; border:1px solid #cdd2c5; border-top:3px solid #73816d; }
+#marketplace-comparison .marketplace-totals { gap:1px; background:#ced4c8; padding:1px; }
+#marketplace-comparison .marketplace-totals > div { background:#f4f1e9; border-radius:0; }
+#marketplace-comparison .marketplace-totals > .marketplace-leading-total { background:#e1eadf; }
+#marketplace-comparison .marketplace-totals dd { font-size:clamp(16px,3.8vw,24px); }
+.lab-daily :focus-visible, .edition-jumps a:focus-visible, .edition-guide-link:focus-visible { outline:3px solid #37654a; outline-offset:2px; }
+@media(max-width:600px) {
+  .lab-daily .art-page-header { padding-block:10px; }
+  .lab-daily .art-page-header .wrap { margin-inline:auto; }
+  .lab-daily .art-page-header .lead { font-size:13px; line-height:1.65; margin:4px 0; }
+  .lab-daily .art-page-header .updated { margin:8px 0 0; }
+  .lab-daily .deal-visual { inset:auto; }
+  .lab-daily .edition-details { grid-column:1/-1; }
+}
+#buying-decisions table { font-variant-numeric:tabular-nums; }
+#buying-decisions th { color:#365747; }
+#buying-decisions tbody tr:nth-child(even) { background:#f2f3ea; }
+@media(min-width:601px) {
+  .lab-daily .art-page-header > .wrap { padding-inline-end:220px; }
+}
+@media(max-width:600px) {
+  .art-page-header .art-page-visual { display:block; width:58px; height:54px; inset:8px 18px auto auto; }
+  .art-page-header :is(.crumb,.breadcrumb,.eyebrow) { max-width:calc(100% - 68px); }
+  .art-page-header .art-page-visual img { width:100%; height:100%; object-fit:cover; }
+  .lab-daily .deal-card { padding-top:12px; }
+  .lab-daily .deal-body .price-panel { padding:8px 12px; }
+}
