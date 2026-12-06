@@ -502,6 +502,24 @@ class AutomaticDiscovery(unittest.TestCase):
         self.assertEqual(skipped["verified_rows"], 0)
         self.assertNotIn("dish", pool)
 
+    def test_household_bag_retail_rotation_prioritizes_50_and_100_without_extra_requests(self):
+        from unittest.mock import Mock
+        from collections import Counter
+        from marketplace_seeds import retail_query
+        category = "garbage-bag-45l"
+        queries = [retail_query(category, day) for day in range(6)]
+        self.assertEqual(Counter(queries), {
+            "ゴミ袋 45L 50枚": 2, "ポリ袋 45L 半透明 100枚": 2,
+            "ごみ袋 45L 10枚 単品": 1, "ごみ袋 45L 30枚": 1,
+        })
+        client = Mock()
+        client.requests = 0
+        client.search.return_value = []
+        for day, query in enumerate(queries):
+            client.search.reset_mock()
+            collect_yahoo_leads({category: {"keyword": "ゴミ袋"}}, client, day)
+            client.search.assert_called_once_with(query=query, shipping="free")
+
     def test_priority_retail_search_replaces_speculation_and_binds_each_item_to_its_jan(self):
         from unittest.mock import Mock
         other = "4901301466235"
