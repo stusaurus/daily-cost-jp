@@ -144,6 +144,59 @@ class AutomaticDiscovery(unittest.TestCase):
         self.assertEqual(review_text("contact@example.test"), "")
         self.assertEqual(review_text("商品A\n商品B"), "商品A 商品B")
 
+    def test_household_bag_review_samples_only_for_small_sets_and_no_admission_change(self):
+        from types import SimpleNamespace
+        from unittest.mock import Mock, patch
+        category = "garbage-bag-45l"
+        profile = SimpleNamespace(jan="4974824122612", amount=50, unit="枚", roll_length_m=None)
+        row = {"name": "45L 半透明 NK-504 50枚", "master_name": "NK-504 50枚"}
+        client = Mock()
+        client.search.return_value = [{"janCode": profile.jan, "name": "45L 半透明 NK-504 50枚 別表記",
+                                       "description": "PRIVATE", "brand": {}}]
+        for count in (1, 2, 3, 20):
+            with self.subTest(count=count), \
+                    patch("marketplace_discovery.candidates", return_value=[[(row, profile, (count, None))]]), \
+                    patch("marketplace_discovery.package_quantity", return_value=count), \
+                    patch("marketplace_discovery.comparable_names", return_value=False), \
+                    patch("marketplace_discovery.master_identity", return_value=False):
+                samples = []
+                groups, reports = discover({}, {category: []}, client, review_samples=samples)
+                plain_groups, plain_reports = discover({}, {category: []}, client)
+                self.assertEqual(groups, plain_groups)
+                self.assertEqual(reports, plain_reports)
+                self.assertFalse(groups[category])
+                self.assertEqual(len(samples), int(count <= 2))
+                self.assertNotIn("PRIVATE", str(samples))
+                self.assertNotIn("rakuten_title", str(reports))
+                if samples:
+                    self.assertEqual(samples[0]["pack"], count)
+                    self.assertEqual(samples[0]["amount"], 50)
+        self.assertEqual(client.search.call_count, 8)
+        client.affiliate_link.assert_not_called()
+
+    def test_verified_nk504_alias_only_observed_50_sheet_titles(self):
+        from marketplace_discovery import comparable_names, verified_garbage_title_alias
+        from marketplace_offers import Product, package_quantity
+        category = "garbage-bag-45l"
+        jan = "4974824122612"
+        left = "【P最大13倍★スーパーSALE期間限定】ゴミ袋 45L 50枚入 半透明 強化 ブレンドパック NK-504 薄手 厚さ：0.012mm ごみ袋 45リットル"
+        right = "ゴミ袋 45L 50枚入 半透明 強化 ブレンドパック NK-504 薄手 厚さ：0.012mm ごみ袋 45リットル 業務用 爆買 ブラックフライデー"
+        short = "ゴミ袋 45L 50枚入 半透明 強化 ブレンドパック NK-504 薄手 厚さ：0.012mm ごみ袋 45リットル ブラックフライデー"
+        profile = Product(jan, "ゴミ袋 45L 50枚入 半透明 強化 ブレンドパック NK-504 薄手 厚さ：0.012mm ごみ袋 45リットル", 50, "枚", (), "")
+        for name in (right, short):
+            self.assertTrue(comparable_names(left, name, jan, "", category))
+            self.assertEqual(package_quantity(category, name, profile), 1)
+        self.assertEqual(package_quantity(category, left, profile), 1)
+        self.assertFalse(verified_garbage_title_alias(left, right, jan, "mask"))
+        self.assertFalse(verified_garbage_title_alias(left, right, "4562121171152", category))
+        for wrong in (right.replace("NK-504", "NK-505"), right.replace("0.012mm", "0.015mm"),
+                      right.replace("半透明", "乳白"), right.replace("45L", "30L"),
+                      right.replace("50枚", "100枚"), right + " ×2袋",
+                      right + " 法人限定", right + " 個人宅届け不可"):
+            self.assertFalse(verified_garbage_title_alias(left, wrong, jan, category), wrong)
+        self.assertNotEqual(package_quantity(category, right.replace("50枚", "100枚"), profile), 1)
+        self.assertIsNone(package_quantity(category, right + " 法人限定", profile))
+
     def test_verified_cotton_title_alias_is_exact_jan_and_title_only(self):
         from marketplace_discovery import comparable_names, verified_cotton_title_alias
         jan = "4976558003885"
@@ -448,6 +501,24 @@ class AutomaticDiscovery(unittest.TestCase):
         self.assertEqual(skipped["prior_match_days"], {JAN: 6})
         self.assertEqual(skipped["verified_rows"], 0)
         self.assertNotIn("dish", pool)
+
+    def test_household_bag_retail_rotation_prioritizes_50_and_100_without_extra_requests(self):
+        from unittest.mock import Mock
+        from collections import Counter
+        from marketplace_seeds import retail_query
+        category = "garbage-bag-45l"
+        queries = [retail_query(category, day) for day in range(6)]
+        self.assertEqual(Counter(queries), {
+            "ゴミ袋 45L 50枚": 2, "ポリ袋 45L 半透明 100枚": 2,
+            "ごみ袋 45L 10枚 単品": 1, "ごみ袋 45L 30枚": 1,
+        })
+        client = Mock()
+        client.requests = 0
+        client.search.return_value = []
+        for day, query in enumerate(queries):
+            client.search.reset_mock()
+            collect_yahoo_leads({category: {"keyword": "ゴミ袋"}}, client, day)
+            client.search.assert_called_once_with(query=query, shipping="free")
 
     def test_priority_retail_search_replaces_speculation_and_binds_each_item_to_its_jan(self):
         from unittest.mock import Mock

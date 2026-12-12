@@ -19,7 +19,7 @@ from yahoo_shopping import YahooUnavailable, safe_url
 PER_CATEGORY = 24
 BUILD_BUDGET = 300
 # CI-only, deliberately bounded evidence for currently sparse categories.
-REVIEW_CATEGORIES = {"toilet-paper", "tissue", "coffee", "kitchen-paper", "cotton-swab"}
+REVIEW_CATEGORIES = {"toilet-paper", "tissue", "coffee", "kitchen-paper", "cotton-swab", "garbage-bag-45l"}
 REVIEW_PER_CATEGORY = 4
 REVIEW_PER_JAN = 2
 
@@ -201,9 +201,27 @@ def verified_coffee_title_alias(left, right, jan, category):
     return key(left) in known and key(right) in known
 
 
+def verified_garbage_title_alias(left, right, jan, category):
+    # 2026-12-04 CI name-review evidence: NK-504, 45L, 50 sheets,
+    # translucent, 0.012mm. Accept only these complete observed titles.
+    # Quantity, live availability, shipping and purchase terms remain independent gates.
+    if category != "garbage-bag-45l" or jan != "4974824122612":
+        return False
+    def key(name):
+        return re.sub(r"\s+", "", normalize(name).lower())
+    known = {
+        key("【P最大13倍★スーパーSALE期間限定】ゴミ袋 45L 50枚入 半透明 強化 ブレンドパック NK-504 薄手 厚さ：0.012mm ごみ袋 45リットル"),
+        key("ゴミ袋 45L 50枚入 半透明 強化 ブレンドパック NK-504 薄手 厚さ：0.012mm ごみ袋 45リットル 業務用 爆買 ブラックフライデー"),
+        key("ゴミ袋 45L 50枚入 半透明 強化 ブレンドパック NK-504 薄手 厚さ：0.012mm ごみ袋 45リットル ブラックフライデー"),
+        key("ゴミ袋 45L 50枚入 半透明 強化 ブレンドパック NK-504 薄手 厚さ：0.012mm ごみ袋 45リットル"),
+    }
+    return key(left) in known and key(right) in known
+
+
 def comparable_names(left, right, jan, brand, category=None):
     if (verified_cotton_title_alias(left, right, jan, category)
-            or verified_coffee_title_alias(left, right, jan, category)):
+            or verified_coffee_title_alias(left, right, jan, category)
+            or verified_garbage_title_alias(left, right, jan, category)):
         return True
     first_name, second_name = identity_text(left, jan, category), identity_text(right, jan, category)
     if isinstance(brand, str) and len(brand.strip()) >= 2:
@@ -273,7 +291,8 @@ def compare_jan(category, entries, hits, client, report, *, review_samples=None)
                                      brand.get("name") if isinstance(brand, dict) else "", category)
                     and not master_identity(row, name, profile, category)):
                 report["reasons"]["variant_needs_review"] += 1
-                if review_samples is not None and len(review_samples) < REVIEW_PER_JAN:
+                if (review_samples is not None and len(review_samples) < REVIEW_PER_JAN
+                        and (category != "garbage-bag-45l" or profile.unit == "枚" and 0 < profile.amount * count <= 100)):
                     sample = review_sample(category, row, profile, count, name, brand)
                     if sample["rakuten_title"] and sample["yahoo_title"] and sample not in review_samples:
                         review_samples.append(sample)
