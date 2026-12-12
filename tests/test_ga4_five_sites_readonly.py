@@ -1,3 +1,5 @@
+from io import BytesIO
+from unittest.mock import patch
 import datetime as dt
 import json
 import sys
@@ -200,11 +202,26 @@ class WeeklyFunnelEvidenceTests(unittest.TestCase):
         self.assertIn('非運営者表示1',md)
         self.assertIn('楽天確定成果は未接続',md)
 
+    def test_food_measurement_requires_complete_bounded_response(self):
+        class Page(BytesIO):
+            status = 200
+            url = 'https://stusaurus.github.io/food-cost-jp/'
+
+        body = b' ' * 2_109_700 + b'G-GFVSZ8YDQ5'
+        with patch.object(g, 'urlopen', return_value=Page(body)):
+            self.assertEqual(g.published_measurement('food-cost-jp')['measurement_ids'], ['G-GFVSZ8YDQ5'])
+        with patch.object(g, 'urlopen', return_value=Page(body.ljust(g.MAX_PUBLIC_HTML_BYTES + 1))):
+            self.assertEqual(g.published_measurement('food-cost-jp'), {'status': 'UNAVAILABLE'})
+
     def test_existing_monday_read_only_runner_is_sole_automation(self):
         src=(Path(__file__).resolve().parents[1]
              /'.github/workflows/gsc-six-sites-diagnostics.yml').read_text()
         self.assertIn("github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch'",src)
-        self.assertIn('inputs.include_five_site_ga4',src)
+        ga4 = src.split('id: ga4_evidence')[1].split('run: |')[0]
+        self.assertIn('inputs.include_five_site_ga4', ga4)
+        self.assertIn("!cancelled() && steps.google_ready.outcome == 'success'", ga4)
+        self.assertIn("id: google_ready", src.split('Read keyword, daily')[0])
+        self.assertNotIn("continue-on-error", src.split('id: ga4_evidence')[0])
         self.assertIn('steps.ga4_evidence.outcome',src)
         self.assertIn('continue-on-error: true',src)
         self.assertEqual(src.count("cron: '45 0 * * 1'"),1)

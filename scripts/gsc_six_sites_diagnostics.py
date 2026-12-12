@@ -17,6 +17,8 @@ from html.parser import HTMLParser
 from scripts import gsc_six_sites as base
 from scripts.gsc_six_sites_scorecard import scorecard_markdown
 
+# Food homepage exceeded 2 MB with product history. Never parse a truncated page.
+MAX_PUBLIC_HTML_BYTES = 3_000_000
 INDEX_ENDPOINT = "https://searchconsole.googleapis.com/v1/urlInspection/index:inspect"
 OUTPUT = Path("audit-results")
 ROW_LIMIT = 1000
@@ -208,10 +210,12 @@ def public_state(url):
         with urlopen(url, timeout=20) as response:
             status, final = response.status, response.url
             content_type = response.headers.get("Content-Type", "")
-            raw = response.read(2_000_001)
-            if status != 200 or final != url or "text/html" not in content_type or len(raw) > 2_000_000:
+            raw = response.read(MAX_PUBLIC_HTML_BYTES + 1)
+            if status != 200 or final != url or "text/html" not in content_type:
                 return {"status": "INVALID_PUBLIC_TARGET", "http_status": status,
                         "final_url": cleaned(final, 350)}
+            if len(raw) > MAX_PUBLIC_HTML_BYTES:
+                return {"status": "PUBLIC_HTML_TOO_LARGE", "http_status": status}
             parser = PublicPage(url)
             parser.feed(raw.decode("utf-8", errors="replace"))
             return {"status": "PUBLIC_HTML", "http_status": status,

@@ -218,6 +218,10 @@ class PairAndPublicTests(unittest.TestCase):
             result = g.public_state(site)
             self.assertEqual(result["canonical"], ["self"])
             self.assertEqual(opened.call_args.args, (site,))
+        with patch.object(g, "urlopen", return_value=Page(b" " * 2_109_700 + b"<h1>Food</h1>")):
+            self.assertEqual(g.public_state(site)["h1"], ["Food"])
+        with patch.object(g, "urlopen", return_value=Page(b" " * (g.MAX_PUBLIC_HTML_BYTES + 1))):
+            self.assertEqual(g.public_state(site)["status"], "PUBLIC_HTML_TOO_LARGE")
         page = Page(b"ok")
         page.url = g.base.SITES[1][1]
         with patch.object(g, "urlopen", return_value=page):
