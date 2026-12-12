@@ -7,6 +7,8 @@ from urllib.request import urlopen
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
+# Food homepage exceeded 2 MB with product history. Never parse a truncated page.
+MAX_PUBLIC_HTML_BYTES = 3_000_000
 HOST = 'stusaurus.github.io'
 SITES = ('baby-cost-jp', 'pet-cost-jp', 'food-cost-jp', 'kyo-bodo-jp', 'sotojitaku')
 ADMIN = 'https://analyticsadmin.googleapis.com/v1beta/'
@@ -62,8 +64,8 @@ def published_measurement(site):
         with urlopen(url, timeout=25) as response:
             if response.status != 200 or response.url != url:
                 return {'status': 'UNAVAILABLE'}
-            raw = response.read(2_000_001)
-            if len(raw) > 2_000_000:
+            raw = response.read(MAX_PUBLIC_HTML_BYTES + 1)
+            if len(raw) > MAX_PUBLIC_HTML_BYTES:
                 return {'status': 'UNAVAILABLE'}
         ids = sorted(set(re.findall(r'G-[A-Z0-9]{6,20}', raw.decode('utf-8'))))
         return {'status': 'OBSERVED', 'measurement_ids': ids, 'source': url}
