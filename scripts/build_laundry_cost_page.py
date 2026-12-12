@@ -10,7 +10,6 @@ from html import escape
 from pathlib import Path
 
 
-
 SITE = Path("site")
 SITE_URL = "https://stusaurus.github.io/daily-cost-jp/"
 DEST = "tools/laundry-cost-per-wash/"
@@ -255,12 +254,15 @@ def verified_picks(site: Path) -> str:
 
 
 def build(site: Path = SITE) -> None:
+    from purchase_edition import install_stylesheet
+
     category = site / "categories/laundry/index.html"
     if not category.is_file():
         raise RuntimeError("laundry category missing; do not publish orphan page")
     page = site / DEST / "index.html"
     page.parent.mkdir(parents=True, exist_ok=True)
-    page.write_text(PAGE.replace("<!-- verified laundry presets -->", verified_picks(site)), encoding="utf-8")
+    style = f'<link rel="stylesheet" href="{install_stylesheet(site)}">'
+    page.write_text(PAGE.replace("</head>", style + "</head>").replace("<!-- verified laundry presets -->", verified_picks(site)), encoding="utf-8")
     script = Path(__file__).resolve().parent / "assets/laundry-per-wash.js"
     assets = site / "assets"
     assets.mkdir(parents=True, exist_ok=True)
