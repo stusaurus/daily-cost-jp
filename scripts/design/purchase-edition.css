@@ -75,9 +75,9 @@
   .lab-daily .art-page-header > .wrap { padding-inline-end:220px; }
 }
 @media(max-width:600px) {
-  .art-page-header .art-page-visual { display:block; width:58px; height:54px; inset:8px 18px auto auto; }
-  .art-page-header :is(.crumb,.breadcrumb,.eyebrow) { max-width:calc(100% - 68px); }
-  .art-page-header .art-page-visual img { width:100%; height:100%; object-fit:cover; }
+  .lab-daily .art-page-header .art-page-visual { display:block; width:58px; height:54px; inset:8px 18px auto auto; }
+  .lab-daily .art-page-header :is(.crumb,.breadcrumb,.eyebrow) { max-width:calc(100% - 68px); }
+  .lab-daily .art-page-header .art-page-visual img { width:100%; height:100%; object-fit:cover; }
   .lab-daily .deal-card { padding-top:12px; }
   .lab-daily .deal-body .price-panel { padding:8px 12px; }
 }
