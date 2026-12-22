@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const { JSDOM } = require('jsdom');
 const { execFileSync } = require('node:child_process');
 const runtime = fs.readFileSync('scripts/analytics_runtime.js', 'utf8');
-const BASE = 'https://stusaurus.github.io/daily-cost-jp/';
+const BASE = 'https://choice-kurashi.com/daily-cost-jp/';
 const affiliateURL = 'https://hb.afl.rakuten.co.jp/hgc/test';
 function page(path = '', html = '', opts = {}) {
   const dom = new JSDOM(html, {url: BASE + path, runScripts:'outside-only'});
@@ -200,7 +200,7 @@ test('raw search terms and query URLs never reach analytics, while source and UT
   p.w.gtag('event','realtime_product_search',{search_term:raw,query:raw,result_count:2});
   p.w.gtag('event','category_search_click',{
     category_id:'laundry',search_term:raw,
-    destination:'https://stusaurus.github.io/daily-cost-jp/products/?q='+encodeURIComponent(raw)
+    destination:'https://choice-kurashi.com/daily-cost-jp/products/?q='+encodeURIComponent(raw)
   });
   p.click('a');
   const ev=p.events.filter(e=>e[0]==='event');

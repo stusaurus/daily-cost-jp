@@ -23,7 +23,7 @@ NS = '{http://www.sitemaps.org/schemas/sitemap/0.9}'
 ROOT_ROBOTS = urljoin(SITE, '/robots.txt')
 # Reviewed cross-project navigation is outbound, not a crawl target.
 REVIEWED_OUTBOUND_LINKS = frozenset({
-    'https://stusaurus.github.io/food-cost-jp/guides/water-server-vs-bottled-water/',
+    'https://choice-kurashi.com/food-cost-jp/guides/water-server-vs-bottled-water/',
 })
 
 

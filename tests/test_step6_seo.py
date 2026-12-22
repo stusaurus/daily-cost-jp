@@ -114,14 +114,14 @@ class Audit(unittest.TestCase):
     def test_reviewed_related_site_link_does_not_expand_audit_scope(self):
         from urllib.robotparser import RobotFileParser
         robots=RobotFileParser();robots.parse(['User-agent: *','Allow: /'])
-        reviewed='https://stusaurus.github.io/food-cost-jp/guides/water-server-vs-bottled-water/'
+        reviewed='https://choice-kurashi.com/food-cost-jp/guides/water-server-vs-bottled-water/'
         page='<title>x</title><meta name="description" content="y"><meta name="viewport" content="width=device-width"><link rel="canonical" href="'+a.SITE+'"><h1>x</h1>'
         def inspect(href):
             return a.inspect_page(a.SITE, {'status':'OBSERVED','http_status':200,'text':page+'<a href="'+href+'">guide</a>'},robots)
         self.assertFalse(a.safe_url(reviewed))
         self.assertEqual(inspect(reviewed)['status'],'PASS')
         self.assertEqual(inspect(reviewed)['internal_links'],[])
-        for href in (reviewed+'?unexpected=1',reviewed+'#anchor','https://stusaurus.github.io/other/'):
+        for href in (reviewed+'?unexpected=1',reviewed+'#anchor','https://choice-kurashi.com/other/'):
             self.assertIn('INTERNAL_LINK_OUTSIDE_SITE',inspect(href)['issues'])
         with self.assertRaises(ValueError):
             a.fetch(reviewed)
@@ -175,7 +175,7 @@ class Audit(unittest.TestCase):
                 return {'status':'OBSERVED','http_status':200,'text':xml}
             return {'status':'OBSERVED','http_status':200,'text':'<title>x</title><meta name="description" content="y"><meta name="viewport" content="width=device-width"><link rel="canonical" href="'+url+'"><h1>x</h1>'}
         out=a.audit(get)
-        self.assertEqual(a.ROOT_ROBOTS,'https://stusaurus.github.io/robots.txt')
+        self.assertEqual(a.ROOT_ROBOTS,'https://choice-kurashi.com/robots.txt')
         self.assertNotIn(a.SITE+'robots.txt',visited)
         self.assertIn(a.ROOT_ROBOTS,visited)
         self.assertEqual(out['status'],'PASS')
@@ -266,10 +266,13 @@ class FixedContent(unittest.TestCase):
         self.assertFalse(validate_receipt({'status':'PASS'},{'base_sha':SHA,'candidate_hash':'x'}))
 
 
+GSC_PROPERTY='https://stusaurus.github.io/daily-cost-jp/'  # former URL-prefix property, still read by step6_gsc_sitemaps
+
+
 class Measurement(unittest.TestCase):
     def test_sitemap_registration_get_only_and_index_unknown(self):
         session=Mock();session.get.return_value.status_code=200
-        session.get.return_value.json.return_value={'sitemap':[{'path':a.SITE+'sitemap.xml','errors':'0','lastDownloaded':'2026-10-10T00:00:00Z'}]}
+        session.get.return_value.json.return_value={'sitemap':[{'path':GSC_PROPERTY+'sitemap.xml','errors':'0','lastDownloaded':'2026-10-10T00:00:00Z'}]}
         r=collect_sitemaps(session)
         self.assertEqual(r['status'],'OBSERVED');self.assertEqual(r['page_index_status'],'UNCONFIRMED')
         session.post.assert_not_called();session.put.assert_not_called()

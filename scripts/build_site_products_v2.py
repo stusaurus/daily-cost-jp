@@ -30,7 +30,7 @@ def fetch_product_page_fixed(category, page):
         headers={
             "accessKey": products.ACCESS_KEY,
             "Origin": "https://stusaurus.github.io",
-            "Referer": products.core.SITE_URL,
+            "Referer": "https://stusaurus.github.io/daily-cost-jp/",
             "User-Agent": "daily-cost-jp/0.6",
         },
     )

@@ -9,7 +9,7 @@ from pathlib import Path
 
 SITE_DIR = Path("site")
 DATA_PATH = SITE_DIR / "data.json"
-BASE_URL = "https://stusaurus.github.io/daily-cost-jp/"
+BASE_URL = "https://choice-kurashi.com/daily-cost-jp/"
 
 CATEGORIES = {
     "toilet-paper": ("トイレットペーパー", "🧻", "トイレットペーパー"),
@@ -355,7 +355,7 @@ def relevant_water_cost_route(category_id: str) -> str:
         '<p>このページではペットボトル水の1L単価を比較しています。'
         'ウォーターサーバーとの違いを確かめたい方は、家庭で使う水量・ケース価格・'
         '送料・サーバー月額・電気代・初期費用を入力して、年間支払額を計算できます。</p>'
-        '<a href="https://stusaurus.github.io/food-cost-jp/guides/water-server-vs-bottled-water/">'
+        '<a href="https://choice-kurashi.com/food-cost-jp/guides/water-server-vs-bottled-water/">'
         'ペットボトルとウォーターサーバーの年間費用を計算する →</a>'
         '</aside>'
     )

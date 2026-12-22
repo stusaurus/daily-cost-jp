@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-BASE = "https://stusaurus.github.io/daily-cost-jp"
+BASE = "https://choice-kurashi.com/daily-cost-jp"
 PATHS = ["/", "/categories/laundry/", "/categories/tissue/", "/categories/toilet-paper/", "/sitemap.xml"]
 
 def check(path):

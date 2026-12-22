@@ -20,7 +20,7 @@ from product_quality import REQUIRED, filter_items, item_rejection, parsed_quant
 from tissue_buying_quantity import safe_box_count
 
 SOURCE = "daily-cost purchase fitness audit v1"
-CATALOG_URL = "https://stusaurus.github.io/daily-cost-jp/data.json"
+CATALOG_URL = "https://choice-kurashi.com/daily-cost-jp/data.json"
 MAX_CATALOG_BYTES = 8 * 1024 * 1024
 MAX_ITEMS_PER_CATEGORY = 100
 REPORT_DIR = Path("audit-results")

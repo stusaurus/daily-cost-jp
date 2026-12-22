@@ -21,7 +21,7 @@ test('lookup errors, deadline, limit and unverified response remain distinct ano
 for(const scenario of ['api-failed','one-valid-empty','malformed','hanging','verified','wrong-form','rejected-primary','deadline']){
  test('search recovery preserves prices and distinguishes '+scenario,async()=>{
   let clock=0;
-  const dom=new JSDOM(html,{url:'https://stusaurus.github.io/daily-cost-jp/products/?test=1',runScripts:'dangerously',beforeParse(w){
+  const dom=new JSDOM(html,{url:'https://choice-kurashi.com/daily-cost-jp/products/?test=1',runScripts:'dangerously',beforeParse(w){
    w.CSS={escape:s=>s};const timer=w.setTimeout.bind(w);
    w.setTimeout=(fn,ms,...args)=>timer(fn,[12000,20000,1150].includes(ms)?1:ms,...args);
    if(scenario==='deadline')w.Date.now=()=>clock;
@@ -47,14 +47,14 @@ for(const scenario of ['api-failed','one-valid-empty','malformed','hanging','ver
   if(!priced)assert.equal(link.href,product.url);
   const recovery=w.document.querySelector('#search-recovery');assert.equal(recovery.hidden,priced);
   assert.equal(recovery.querySelectorAll('a').length,3);
-  assert([...recovery.querySelectorAll('a')].every(a=>a.href.startsWith('https://stusaurus.github.io/daily-cost-jp/categories/')));
+  assert([...recovery.querySelectorAll('a')].every(a=>a.href.startsWith('https://choice-kurashi.com/daily-cost-jp/categories/')));
   dom.window.close();
  });
 }
 
 test('new query immediately clears previous diagnostic and recovery state',async()=>{
  let call=0;
- const dom=new JSDOM(html,{url:'https://stusaurus.github.io/daily-cost-jp/products/?test=1',runScripts:'dangerously',beforeParse(w){w.fetch=async()=>++call===1?{ok:true,json:async()=>({products:[]})}:new Promise(()=>{});}});
+ const dom=new JSDOM(html,{url:'https://choice-kurashi.com/daily-cost-jp/products/?test=1',runScripts:'dangerously',beforeParse(w){w.fetch=async()=>++call===1?{ok:true,json:async()=>({products:[]})}:new Promise(()=>{});}});
  const w=dom.window,q=w.document.querySelector('#q');
  q.value='先の検索';q.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Enter',bubbles:true}));await flush();
  assert.equal(w.document.querySelector('#search-recovery').hidden,false);
@@ -66,7 +66,7 @@ test('new query immediately clears previous diagnostic and recovery state',async
 
 test('explicit bottles are checked first without reordering result identities',async()=>{
  const calls=[];const products=[{...product,product_id:'refill',name:'検証用洗剤 詰め替え 2600g'},{...product,product_id:'bottle'}];
- const dom=new JSDOM(html,{url:'https://stusaurus.github.io/daily-cost-jp/products/?test=1',runScripts:'dangerously',beforeParse(w){w.CSS={escape:s=>s};const timer=w.setTimeout.bind(w);w.setTimeout=(f,ms,...a)=>timer(f,ms===1150?1:ms,...a);w.fetch=async url=>{calls.push(url);return{ok:true,json:async()=>url.includes('product-search')?{products}:{found:false}}};}});
+ const dom=new JSDOM(html,{url:'https://choice-kurashi.com/daily-cost-jp/products/?test=1',runScripts:'dangerously',beforeParse(w){w.CSS={escape:s=>s};const timer=w.setTimeout.bind(w);w.setTimeout=(f,ms,...a)=>timer(f,ms===1150?1:ms,...a);w.fetch=async url=>{calls.push(url);return{ok:true,json:async()=>url.includes('product-search')?{products}:{found:false}}};}});
  const w=dom.window,q=w.document.querySelector('#q');q.value='検証用';q.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Enter',bubbles:true}));await flush();
  assert.match(decodeURIComponent(calls[1]),/本体/);
  assert.deepEqual([...w.document.querySelectorAll('.card')].map(c=>c.dataset.productId),['refill','bottle']);
@@ -75,7 +75,7 @@ test('explicit bottles are checked first without reordering result identities',a
 
 test('short query invalidates a previous in-flight product response',async()=>{
  let resolve;
- const dom=new JSDOM(html,{url:'https://stusaurus.github.io/daily-cost-jp/products/?test=1',runScripts:'dangerously',beforeParse(w){w.fetch=()=>new Promise(r=>resolve=r);}});
+ const dom=new JSDOM(html,{url:'https://choice-kurashi.com/daily-cost-jp/products/?test=1',runScripts:'dangerously',beforeParse(w){w.fetch=()=>new Promise(r=>resolve=r);}});
  const w=dom.window,q=w.document.querySelector('#q');q.value='前の検索';q.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
  q.value='あ';q.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
  resolve({ok:true,json:async()=>({products:[product]})});await flush();
@@ -88,7 +88,7 @@ test('short query invalidates a previous in-flight product response',async()=>{
 
 test('verified offer becomes visible first while other lookups are still pending',async()=>{
  const products=[{...product,product_id:'refill',name:'検証用洗剤 詰め替え 2600g'},{...product,product_id:'bottle'}];
- const dom=new JSDOM(html,{url:'https://stusaurus.github.io/daily-cost-jp/products/?test=1',runScripts:'dangerously',beforeParse(w){w.CSS={escape:s=>s};w.fetch=async url=>{
+ const dom=new JSDOM(html,{url:'https://choice-kurashi.com/daily-cost-jp/products/?test=1',runScripts:'dangerously',beforeParse(w){w.CSS={escape:s=>s};w.fetch=async url=>{
   if(url.includes('product-search'))return{ok:true,json:async()=>({products})};
   if(decodeURIComponent(url).includes('本体'))return{ok:true,json:async()=>({found:true,shipping_included_price:1376,shipping_included_url:'https://item.rakuten.co.jp/fixture/verified/',shipping_match_name:product.name})};
   return new Promise(()=>{});

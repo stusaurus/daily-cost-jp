@@ -77,5 +77,5 @@ test('request policy permits images and fixed site only; never affiliate navigat
  assert.equal(s.requestPolicy('https://thumbnail.image.rakuten.co.jp/a.jpg','image'),'image');
  for(const url of ['https://thumbnail.image.rakuten.co.jp/a.jpg','https://hb.afl.rakuten.co.jp/hgc/id','https://www.google-analytics.com/g/collect','https://evil.test/data','http://stusaurus.github.io/daily-cost-jp/'])assert.equal(s.requestPolicy(url,'document'),'block');
  assert.equal(s.requestPolicy('https://daily-cost-api.kiyo0625puma.workers.dev/api/product-search?q=test','fetch'),'mock');
- assert.equal(s.requestPolicy('https://stusaurus.github.io/daily-cost-jp/','document'),'site');
+ assert.equal(s.requestPolicy('https://choice-kurashi.com/daily-cost-jp/','document'),'site');
 });

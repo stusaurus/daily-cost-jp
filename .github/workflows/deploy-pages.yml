@@ -115,6 +115,7 @@ on:
       - "scripts/step6_seo_content.py"
       - "googlef35e71acece62b67.html"
       - ".github/workflows/deploy-pages.yml"
+      - "cloudflare/**"
 
 permissions:
   actions: read
@@ -155,7 +156,7 @@ jobs:
 
       - name: Generate SEO discovery files
         env:
-          SITE_URL: https://stusaurus.github.io/daily-cost-jp/
+          SITE_URL: https://choice-kurashi.com/daily-cost-jp/
         run: |
           python scripts/generate_seo_files.py
           python scripts/validate_generated_site.py
@@ -173,13 +174,48 @@ jobs:
       - name: Add IndexNow verification key
         run: printf '%s' '7d4f93c2a6814eb5b0d87f216ca9e403' > site/7d4f93c2a6814eb5b0d87f216ca9e403.txt
 
+      - name: Refuse to publish pages that still name the former address
+        run: |
+          set -euo pipefail
+          if grep -rlI --include='*.html' --include='*.xml' --include='*.txt' --include='*.json' \
+               'https://stusaurus.github.io/daily-cost-jp/' site; then
+            echo "::error::Generated files above still use the former address."
+            exit 1
+          fi
+
+      - name: Build the moved-page copy for the former address
+        run: >-
+          python scripts/build_moved_stubs.py --site site --out moved
+          --old https://stusaurus.github.io/daily-cost-jp/
+          --new https://choice-kurashi.com/daily-cost-jp/
+          --name "日用品コスパ比較"
+
+      # The real site lives at https://choice-kurashi.com/daily-cost-jp/.
+      # Deploy it first; the former address gets moved pages only after this
+      # succeeds, so it never points at a missing new page.
+      # CLOUDFLARE_SITE_API_TOKEN is separate from CLOUDFLARE_API_TOKEN, which
+      # deploys the product API Worker and is left as it is.
+      - name: Deploy verified site to the new address (Cloudflare)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_SITE_API_TOKEN }}
+          WRANGLER_SEND_METRICS: "false"
+        run: |
+          set -euo pipefail
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::CLOUDFLARE_SITE_API_TOKEN is not set; refusing to publish."
+            exit 1
+          fi
+          rm -rf cf-dist && mkdir -p cf-dist
+          cp -R site cf-dist/daily-cost-jp
+          npx --yes wrangler@4 deploy --config cloudflare/wrangler.jsonc
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: moved
 
   deploy:
     environment:
@@ -229,22 +265,22 @@ jobs:
         run: |
           npm ci --ignore-scripts
           npx playwright install --with-deps chromium webkit
-          BUYING_DECISION_BASE_URL=https://stusaurus.github.io/daily-cost-jp/ BUYING_DECISION_QA_DIR=published-design-reports/buying-decisions node scripts/check_buying_decisions.cjs
+          BUYING_DECISION_BASE_URL=https://choice-kurashi.com/daily-cost-jp/ BUYING_DECISION_QA_DIR=published-design-reports/buying-decisions node scripts/check_buying_decisions.cjs
       - name: Verify published marketplace comparison where offers are available
-        run: MARKETPLACE_QA_BASE_URL=https://stusaurus.github.io/daily-cost-jp/ node scripts/check_marketplace_comparison.cjs
+        run: MARKETPLACE_QA_BASE_URL=https://choice-kurashi.com/daily-cost-jp/ node scripts/check_marketplace_comparison.cjs
       - name: Audit the actual public pages
         run: |
           mkdir -p published-design-reports
           for route in home tissue today categories; do
             case "$route" in
-              home) page='https://stusaurus.github.io/daily-cost-jp/?test=1' ;;
-              tissue) page='https://stusaurus.github.io/daily-cost-jp/categories/tissue/?test=1' ;;
-              today) page='https://stusaurus.github.io/daily-cost-jp/today/?test=1' ;;
-              categories) page='https://stusaurus.github.io/daily-cost-jp/categories/?test=1' ;;
+              home) page='https://choice-kurashi.com/daily-cost-jp/?test=1' ;;
+              tissue) page='https://choice-kurashi.com/daily-cost-jp/categories/tissue/?test=1' ;;
+              today) page='https://choice-kurashi.com/daily-cost-jp/today/?test=1' ;;
+              categories) page='https://choice-kurashi.com/daily-cost-jp/categories/?test=1' ;;
             esac
             npm exec --yes --package=lighthouse@12.8.2 -- lighthouse "$page" --chrome-flags='--headless' --blocked-url-patterns='*googletagmanager.com/*,*google-analytics.com/*,*analytics.google.com/*,*googleadservices.com/*,*doubleclick.net/*,*hb.afl.rakuten.co.jp/*' --only-categories=performance,accessibility,best-practices,seo --output=json --output=html --output-path="published-design-reports/$route-mobile" --quiet
           done
-          npm exec --yes --package=lighthouse@12.8.2 -- lighthouse 'https://stusaurus.github.io/daily-cost-jp/?test=1' --chrome-flags='--headless' --blocked-url-patterns='*googletagmanager.com/*,*google-analytics.com/*,*analytics.google.com/*,*googleadservices.com/*,*doubleclick.net/*,*hb.afl.rakuten.co.jp/*' --preset=desktop --only-categories=performance,accessibility,best-practices,seo --output=json --output=html --output-path=published-design-reports/home-desktop --quiet
+          npm exec --yes --package=lighthouse@12.8.2 -- lighthouse 'https://choice-kurashi.com/daily-cost-jp/?test=1' --chrome-flags='--headless' --blocked-url-patterns='*googletagmanager.com/*,*google-analytics.com/*,*analytics.google.com/*,*googleadservices.com/*,*doubleclick.net/*,*hb.afl.rakuten.co.jp/*' --preset=desktop --only-categories=performance,accessibility,best-practices,seo --output=json --output=html --output-path=published-design-reports/home-desktop --quiet
       - name: Save public-page visual and accessibility evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -284,15 +320,17 @@ jobs:
     steps:
       - name: Submit sitemap URLs to IndexNow
         env:
-          SITE_URL: https://stusaurus.github.io/daily-cost-jp/
+          SITE_URL: https://choice-kurashi.com/daily-cost-jp/
           INDEXNOW_KEY: 7d4f93c2a6814eb5b0d87f216ca9e403
         run: |
           python - <<'PY'
           import json, os, urllib.request, xml.etree.ElementTree as ET
           base=os.environ["SITE_URL"]; key=os.environ["INDEXNOW_KEY"]; key_url=base+key+".txt"
-          if urllib.request.urlopen(key_url, timeout=20).read().decode().strip()!=key: raise SystemExit("IndexNow key verification failed")
-          xml=urllib.request.urlopen(base+"sitemap.xml", timeout=20).read()
+          ua={"User-Agent":"daily-cost-jp-indexnow/1.0 (+https://choice-kurashi.com/daily-cost-jp/)"}
+          get=lambda u: urllib.request.urlopen(urllib.request.Request(u, headers=ua), timeout=20).read()
+          if get(key_url).decode().strip()!=key: raise SystemExit("IndexNow key verification failed")
+          xml=get(base+"sitemap.xml")
           root=ET.fromstring(xml); urls=[e.text.strip() for e in root.iter() if e.tag.endswith("loc") and e.text]
-          req=urllib.request.Request("https://api.indexnow.org/IndexNow", data=json.dumps({"host":"stusaurus.github.io","key":key,"keyLocation":key_url,"urlList":urls}).encode(), headers={"Content-Type":"application/json; charset=utf-8"}, method="POST")
+          req=urllib.request.Request("https://api.indexnow.org/IndexNow", data=json.dumps({"host":"choice-kurashi.com","key":key,"keyLocation":key_url,"urlList":urls}).encode(), headers={"Content-Type":"application/json; charset=utf-8", **ua}, method="POST")
           with urllib.request.urlopen(req, timeout=30) as r: print("IndexNow", r.status, "URLs", len(urls))
           PY

@@ -19,7 +19,7 @@ module.exports=async function(browser,localOrigin){
    return route.continue();
   });
   try{
-   const origin=phase==='before'?'https://stusaurus.github.io':localOrigin;
+   const origin=phase==='before'?'https://choice-kurashi.com':localOrigin;
    await page.goto(origin+'/daily-cost-jp/products/?test=1',{waitUntil:'domcontentloaded'});
    await page.locator('#q').fill('検証用');await page.locator('#searchBtn').click();
    await page.waitForFunction(()=>window.dataLayer?.some(e=>e[1]==='purchase_search_diagnostics'&&e[2].diagnostic_phase==='final'));

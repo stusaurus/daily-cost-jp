@@ -13,7 +13,7 @@ from pathlib import Path
 from urllib.parse import urlsplit, parse_qs
 from zoneinfo import ZoneInfo
 
-BASE = 'https://stusaurus.github.io/daily-cost-jp/'
+BASE = 'https://choice-kurashi.com/daily-cost-jp/'
 CACHE = Path('.previous-observations.json')
 JST = ZoneInfo('Asia/Tokyo')
 
@@ -25,12 +25,28 @@ def identity(cid, item):
     return hashlib.sha256(json.dumps(specification, ensure_ascii=False).encode()).hexdigest()[:24]
 
 
-def fetch_public(path):
-    req = urllib.request.Request(BASE + path, headers={'User-Agent':'daily-cost-quality-audit/1.0','Cache-Control':'no-cache'})
+# The previous deployment before the move to choice-kurashi.com.
+FORMER_BASE = 'https://stusaurus.github.io/daily-cost-jp/'
+
+
+def _fetch_json(url):
+    req = urllib.request.Request(url, headers={'User-Agent':'daily-cost-quality-audit/1.0','Cache-Control':'no-cache'})
     with urllib.request.urlopen(req, timeout=20) as response:
         raw = response.read(3_000_001)
     if len(raw) > 3_000_000: raise ValueError('Previous observation file too large')
     return json.loads(raw)
+
+
+def fetch_public(path):
+    try:
+        return _fetch_json(BASE + path)
+    except urllib.error.HTTPError as exc:
+        # 404: not published at the new address yet. 522: Cloudflare has no
+        # route for it yet. Only then read the previous deployment at the
+        # former address (the first build after the move).
+        if exc.code not in (404, 522):
+            raise
+        return _fetch_json(FORMER_BASE + path)
 
 
 def prepare():

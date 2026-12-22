@@ -117,7 +117,7 @@
       if (name === 'purchase_search_diagnostics') {
         delete data.search_term; delete data.query; delete data.product_name; delete data.product_id; delete data.link_url;
       }
-      data.traffic_environment = location.hostname === 'stusaurus.github.io' && location.pathname.startsWith(ROOT) ? 'production' : 'development';
+      data.traffic_environment = location.hostname === 'choice-kurashi.com' && location.pathname.startsWith(ROOT) ? 'production' : 'development';
       if (name === 'product_result_click') data.conversion_source = resultSource;
       if (name === 'same_product_rakuten_click') data.conversion_source = 'same_product_compare';
       if (name === 'affiliate_click' && !allowed.has(data.conversion_source)) data.conversion_source = 'other';
@@ -150,7 +150,7 @@
     operator_test: operator ? '1' : '0', site_id: 'daily-cost-jp',
     page_location: privacySafeUrl(location.href),
     page_referrer: privacySafeUrl(document.referrer),
-    traffic_environment: location.hostname === 'stusaurus.github.io' && location.pathname.startsWith(ROOT) ? 'production' : 'development'
+    traffic_environment: location.hostname === 'choice-kurashi.com' && location.pathname.startsWith(ROOT) ? 'production' : 'development'
   });
   document.addEventListener('DOMContentLoaded', showOperatorStatus, { once: true });
   if (document.readyState !== 'loading') showOperatorStatus();

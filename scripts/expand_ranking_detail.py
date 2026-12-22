@@ -11,7 +11,7 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-SITE = "https://stusaurus.github.io/daily-cost-jp/"
+SITE = "https://choice-kurashi.com/daily-cost-jp/"
 OUT = Path("site")
 DIAGNOSTICS = OUT / "ranking-diagnostics.json"
 RANKING_API = "https://openapi.rakuten.co.jp/ichibaranking/api/IchibaItem/Ranking/20220601"
@@ -90,7 +90,7 @@ def fetch_page(page: int, retries: int = 3):
         headers={
             "accessKey": ACCESS_KEY,
             "Origin": "https://stusaurus.github.io",
-            "Referer": SITE,
+            "Referer": "https://stusaurus.github.io/daily-cost-jp/",
             "User-Agent": "daily-cost-jp-rakuten-top50/1.2",
         },
     )

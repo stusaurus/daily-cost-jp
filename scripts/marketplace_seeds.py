@@ -311,7 +311,7 @@ def extend_current(pool, include, client):
                   "elements": "productCode,productName,brandName,makerName,salesItemCount,reviewCount"}
         req = Request(PRODUCT_API_URL + "?" + urlencode(params),
                       headers={"accessKey": core.ACCESS_KEY, "Origin": "https://stusaurus.github.io",
-                               "Referer": core.SITE_URL, "User-Agent": "daily-cost-jp/0.8"})
+                               "Referer": "https://stusaurus.github.io/daily-cost-jp/", "User-Agent": "daily-cost-jp/0.8"})
         return directory_products(fetch_json(req))
 
     def listings(keyword, *, sort="+itemPrice"):

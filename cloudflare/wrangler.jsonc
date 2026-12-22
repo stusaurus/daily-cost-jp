@@ -1,0 +1,19 @@
+// Public daily site on the new address: https://choice-kurashi.com/daily-cost-jp/
+// Static files only (no Worker script). The daily GitHub Actions build fills
+// ../cf-dist/daily-cost-jp/ and deploys it with `wrangler deploy --config`.
+// The domain root (/ and /robots.txt) is served by the food site's Worker.
+{
+  "name": "choice-kurashi-daily",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "../cf-dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    { "pattern": "choice-kurashi.com/daily-cost-jp", "zone_name": "choice-kurashi.com" },
+    { "pattern": "choice-kurashi.com/daily-cost-jp/*", "zone_name": "choice-kurashi.com" }
+  ]
+}

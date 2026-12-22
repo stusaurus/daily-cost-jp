@@ -88,7 +88,7 @@ jobs:
         run: |
           node --input-type=module <<'NODE'
           const url = "https://daily-cost-api.stuffedsaurus.workers.dev/health";
-          const origin = "https://stusaurus.github.io";
+          const origin = "https://choice-kurashi.com";
           let lastProblem = "No response";
           for (let attempt = 1; attempt <= 6; attempt++) {
             try {

@@ -4,7 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 
 SITE = Path("site")
-BASE = "https://stusaurus.github.io/daily-cost-jp/"
+BASE = "https://choice-kurashi.com/daily-cost-jp/"
 
 PAGES = [
     {

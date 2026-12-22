@@ -33,6 +33,6 @@ jobs:
           YAHOO_AFFILIATE_ID: ${{ secrets.YAHOO_AFFILIATE_ID }}
         run: |
           curl --fail --silent --show-error --max-time 20 \
-            https://stusaurus.github.io/daily-cost-jp/data.json -o "$RUNNER_TEMP/rakuten-marketplace-catalog.json"
+            https://choice-kurashi.com/daily-cost-jp/data.json -o "$RUNNER_TEMP/rakuten-marketplace-catalog.json"
           python scripts/yahoo_shopping_probe.py --catalog "$RUNNER_TEMP/rakuten-marketplace-catalog.json" \
             --require-categories laundry softener dish toilet-cleaner coffee mask

@@ -10,7 +10,7 @@ module.exports=async function(browser,origin){
       assert.equal(response.status(),200);
       assert.equal(await page.locator('h1').count(),1);
       assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),
-        'https://stusaurus.github.io/daily-cost-jp/tools/laundry-cost-per-wash/');
+        'https://choice-kurashi.com/daily-cost-jp/tools/laundry-cost-per-wash/');
       assert(await page.locator('meta[name=description]').getAttribute('content'));
       await page.locator('#wash-sample').click();
       assert.equal(await page.locator('#wash-a-cost').innerText(),'17.94円');

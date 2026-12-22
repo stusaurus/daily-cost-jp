@@ -13,7 +13,7 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-SITE = "https://stusaurus.github.io/daily-cost-jp/"
+SITE = "https://choice-kurashi.com/daily-cost-jp/"
 TODAY_DIR = Path("site/today")
 DATA = TODAY_DIR / "data.json"
 HTML = TODAY_DIR / "index.html"

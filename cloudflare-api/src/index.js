@@ -1,6 +1,7 @@
 const PRODUCT_API_URL = "https://openapi.rakuten.co.jp/ichibaproduct/api/Product/Search/20250801";
 const ITEM_API_URL = "https://openapi.rakuten.co.jp/ichibams/api/IchibaItem/Search/20260701";
 const ALLOWED_ORIGIN = "https://stusaurus.github.io";
+// Sent to Rakuten as Referer (registered former address; see ALLOWED_ORIGIN).
 const SITE_URL = "https://stusaurus.github.io/daily-cost-jp/";
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));

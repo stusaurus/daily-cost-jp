@@ -37,7 +37,7 @@ class QuestionFirstPageTests(unittest.TestCase):
             self.assertEqual(len(content.select("h1")), 1)
             self.assertEqual(content.html["lang"], "ja")
             self.assertEqual(content.select_one('link[rel="canonical"]')["href"],
-                             "https://stusaurus.github.io/daily-cost-jp/tools/laundry-cost-per-wash/")
+                             "https://choice-kurashi.com/daily-cost-jp/tools/laundry-cost-per-wash/")
             self.assertEqual(content.select_one('meta[name="robots"]')["content"],
                              "index,follow")
             self.assertEqual(len(content.select('#wash-calc input')), 14)

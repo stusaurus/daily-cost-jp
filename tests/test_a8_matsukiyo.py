@@ -28,7 +28,7 @@ class Parsed(HTMLParser):
 def basic_page():
     return (
         '<!doctype html><html lang="ja"><head><title>洗濯洗剤の比較</title>'
-        '<link rel="canonical" href="https://stusaurus.github.io/daily-cost-jp/categories/laundry/">'
+        '<link rel="canonical" href="https://choice-kurashi.com/daily-cost-jp/categories/laundry/">'
         '</head><body><main class="container">'
         '<h1>実際の楽天購入価格を比較</h1>'
         '<section id="ranking"><p>取得済み商品: ¥1,280</p>'

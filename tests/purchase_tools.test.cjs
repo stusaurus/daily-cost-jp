@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const code = fs.readFileSync('scripts/purchase_tools.js','utf8');
 const source = fs.readFileSync('scripts/analytics_runtime.js','utf8');
 async function fixture(blockStorage=false, firstUnit=40, firstLabel='¥40.00', category='tissue') {
-  const dom=new JSDOM(`<section id="purchase-tools"><button id="show-saved"></button><button id="show-comparison"></button><p id="purchase-tool-status"></p><div id="purchase-tool-panel" hidden></div></section><article class="product-card"><div class="product-body"><h3>A</h3><a href="https://hb.afl.rakuten.co.jp/a">楽天</a></div></article><article class="product-card"><div class="product-body"><h3>B</h3><a href="https://hb.afl.rakuten.co.jp/b">楽天</a></div></article>`,{url:`https://stusaurus.github.io/daily-cost-jp/categories/${category}/`,runScripts:'outside-only'});
+  const dom=new JSDOM(`<section id="purchase-tools"><button id="show-saved"></button><button id="show-comparison"></button><p id="purchase-tool-status"></p><div id="purchase-tool-panel" hidden></div></section><article class="product-card"><div class="product-body"><h3>A</h3><a href="https://hb.afl.rakuten.co.jp/a">楽天</a></div></article><article class="product-card"><div class="product-body"><h3>B</h3><a href="https://hb.afl.rakuten.co.jp/b">楽天</a></div></article>`,{url:`https://choice-kurashi.com/daily-cost-jp/categories/${category}/`,runScripts:'outside-only'});
   dom.window.fetch=async(url,options)=>{dom.window.catalogFetchOptions=options;return {ok:true,json:async()=>[
     {key:'a',category:'tissue',name:'A',url:'https://hb.afl.rakuten.co.jp/a',quantity:'60箱',price:3600,unit:['100組',firstUnit],unit_price_display:firstLabel,rank:1,updated_at:'2026-10-03T06:00:00+09:00'},
     {key:'b',category:'tissue',name:'B',url:'https://hb.afl.rakuten.co.jp/b',quantity:'60箱',price:4200,unit:['100組',35],unit_price_display:'¥35.00',rank:2,updated_at:'2026-10-03T06:00:00+09:00'}]};};
@@ -89,7 +89,7 @@ test('non-laundry pages keep the existing comparison controls without the shortc
 
  test('softener calculator uses separate labeled doses, resets on selection and rejects invalid values',()=>{
   const row = slot => '<div data-softener-row="'+slot+'"><select data-softener-offer><option value="">選択</option><option value="1" data-unit="ml" data-amount="1000" data-price="500">A</option><option value="2" data-unit="g" data-amount="600" data-price="480">B</option></select><label data-softener-dose-label></label><input type="number" data-softener-dose><p data-softener-result></p></div>';
-  const dom = new JSDOM('<section id="softener-wash-calculator">'+row('a')+row('b')+'<p id="softener-wash-difference"></p></section>',{url:'https://stusaurus.github.io/daily-cost-jp/categories/softener/',runScripts:'outside-only'});
+  const dom = new JSDOM('<section id="softener-wash-calculator">'+row('a')+row('b')+'<p id="softener-wash-difference"></p></section>',{url:'https://choice-kurashi.com/daily-cost-jp/categories/softener/',runScripts:'outside-only'});
   const d = dom.window.document;
   dom.window.eval(code);
   const [a,b] = d.querySelectorAll('[data-softener-row]');

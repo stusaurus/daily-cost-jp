@@ -34,7 +34,7 @@ def improve_home() -> None:
         '<p class="lead">楽天市場の日用品を「1個あたり・100gあたり・1Lあたり」で比較。送料込み商品の中から安い順に表示します。</p>',
         '<p class="lead">送料込みの日用品を同じ単位で比較。さらに、いつも買っている商品名を入れるだけで楽天の送料込み最安値候補を探せます。</p>',
     )
-    schema = '''<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"日用品コスパ比較","url":"https://stusaurus.github.io/daily-cost-jp/","potentialAction":{"@type":"SearchAction","target":"https://stusaurus.github.io/daily-cost-jp/products/?q={search_term_string}","query-input":"required name=search_term_string"}}</script>'''
+    schema = '''<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"日用品コスパ比較","url":"https://choice-kurashi.com/daily-cost-jp/","potentialAction":{"@type":"SearchAction","target":"https://choice-kurashi.com/daily-cost-jp/products/?q={search_term_string}","query-input":"required name=search_term_string"}}</script>'''
     if '"@type":"WebSite"' not in html:
         html = html.replace("</head>", schema + "\n</head>", 1)
     HOME.write_text(html, encoding="utf-8")

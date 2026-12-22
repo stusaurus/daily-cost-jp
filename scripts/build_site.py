@@ -15,7 +15,7 @@ from zoneinfo import ZoneInfo
 from sale_quantity import sale_quantity_for_item
 
 API_URL = "https://openapi.rakuten.co.jp/ichibams/api/IchibaItem/Search/20260701"
-SITE_URL = "https://stusaurus.github.io/daily-cost-jp/"
+SITE_URL = "https://choice-kurashi.com/daily-cost-jp/"
 OUTPUT_DIR = Path("site")
 
 APP_ID = os.environ.get("RAKUTEN_APPLICATION_ID")
@@ -292,7 +292,7 @@ def fetch_category(category):
         headers={
             "accessKey": ACCESS_KEY,
             "Origin": "https://stusaurus.github.io",
-            "Referer": SITE_URL,
+            "Referer": "https://stusaurus.github.io/daily-cost-jp/",
             "User-Agent": "daily-cost-jp/0.2",
         },
     )
@@ -437,7 +437,7 @@ HTML_HEAD = """<!doctype html>
   <title>日用品コスパ比較 | 楽天市場の単価を自動計算</title>
   <meta name="description" content="トイレットペーパー、ティッシュ、洗剤、水、コーヒーなどの日用品を、楽天市場の商品情報から単価換算して比較します。">
   <meta name="robots" content="index,follow">
-  <link rel="canonical" href="https://stusaurus.github.io/daily-cost-jp/">
+  <link rel="canonical" href="https://choice-kurashi.com/daily-cost-jp/">
   <style>
     :root {
       color-scheme: light;

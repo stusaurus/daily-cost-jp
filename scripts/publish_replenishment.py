@@ -4,7 +4,7 @@ from bs4 import BeautifulSoup
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = 'tools/replenishment/index.html'
-URL = 'https://stusaurus.github.io/daily-cost-jp/tools/replenishment/'
+URL = 'https://choice-kurashi.com/daily-cost-jp/tools/replenishment/'
 ENTRY = 'replenishment-entry'
 TARGETS = ('categories/index.html', 'categories/tissue/index.html',
            'categories/toilet-paper/index.html', 'categories/garbage-bag-45l/index.html')

@@ -21,12 +21,12 @@ from validate_product_quality import validate_catalog, validate_recommendations
 BUFFER_API = "https://api.buffer.com"
 SOCIAL_PAYLOAD_URL = os.environ.get(
     "SOCIAL_PAYLOAD_URL",
-    "https://stusaurus.github.io/daily-cost-jp/social/latest.json",
+    "https://choice-kurashi.com/daily-cost-jp/social/latest.json",
 )
 TARGET_CHANNEL = os.environ.get("BUFFER_CHANNEL_NAME", "nichiyo_cost").strip().lower()
 JST = ZoneInfo("Asia/Tokyo")
-PLAIN_TODAY_URL = "https://stusaurus.github.io/daily-cost-jp/today/"
-CATALOG_URL = "https://stusaurus.github.io/daily-cost-jp/data.json"
+PLAIN_TODAY_URL = "https://choice-kurashi.com/daily-cost-jp/today/"
+CATALOG_URL = "https://choice-kurashi.com/daily-cost-jp/data.json"
 
 
 def fail(message: str) -> None:
