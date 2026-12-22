@@ -3,7 +3,7 @@
 /* Fixed public pages, deterministic measurements. No affiliate/Google requests. */
 const fs=require('node:fs'), path=require('node:path'), crypto=require('node:crypto');
 const {execFileSync}=require('node:child_process');
-const SITE='https://stusaurus.github.io/daily-cost-jp/';
+const SITE='https://choice-kurashi.com/daily-cost-jp/';
 const PAGES=['/','/categories/laundry/','/categories/tissue/','/categories/toilet-paper/','/products/','/today/'];
 const WIDTHS=[1440,390,320], TARGET='#home-ranking-hero .home-rank-all';
 const CSS='scripts/design/laboratory.css';

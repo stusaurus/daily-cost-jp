@@ -3,8 +3,8 @@
 
 ## 運営者の動作確認
 
-- ON: https://stusaurus.github.io/daily-cost-jp/?test=1
-- OFF: https://stusaurus.github.io/daily-cost-jp/?test=0 （またはページ上部の「テストを解除」）
+- ON: https://choice-kurashi.com/daily-cost-jp/?test=1
+- OFF: https://choice-kurashi.com/daily-cost-jp/?test=0 （またはページ上部の「テストを解除」）
 
 PC・スマホの各ブラウザで一度ONにしてください。localStorageに保存され、サイトから明示的に送るイベント（楽天クリック等）に `operator_test=1`、通常時には `operator_test=0` を付けます。IPアドレスは利用しません。ブラウザデータを消した場合・別ブラウザ・プライベートモードでは再設定が必要です。保存できないブラウザではタブ内の保存を試み、画面に注意を表示します。
 

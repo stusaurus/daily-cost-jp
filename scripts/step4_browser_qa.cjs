@@ -4,7 +4,7 @@
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const sha=x=>crypto.createHash('sha256').update(x).digest('hex');
-const BASE='https://stusaurus.github.io/daily-cost-jp/';
+const BASE='https://choice-kurashi.com/daily-cost-jp/';
 const pages=['','categories/laundry/','categories/tissue/','categories/toilet-paper/','products/','today/'];
 const widths=[1440,390,320];
 function protectedState(){

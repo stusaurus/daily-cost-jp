@@ -48,7 +48,7 @@ async function run(){
           await add(page,'garbage-bag-45l',14,7,3);
           assert.match(await card('garbage-bag-45l').innerText(),/約 14 枚/);
           assert.equal(await page.locator('#add-options button').count(),3);
-          assert.equal(await card('garbage-bag-45l').locator('a').getAttribute('href'),'https://stusaurus.github.io/daily-cost-jp/categories/garbage-bag-45l/');
+          assert.equal(await card('garbage-bag-45l').locator('a').getAttribute('href'),'https://choice-kurashi.com/daily-cost-jp/categories/garbage-bag-45l/');
           await card('garbage-bag-45l').getByRole('button',{name:'登録を削除'}).click();
           assert.equal(await page.locator('#add-options button').count(),4);
           assert(await page.locator('#edit-garbage-bag-45l').evaluate(el=>document.activeElement===el));
@@ -84,7 +84,7 @@ async function run(){
           assert.equal(await page.locator('#due-list li').count(),1);
           assert.match(await page.locator('#due-list').innerText(),/トイレットペーパー/);
           assert.match(await page.locator('#due-list').innerText(),/14日分の不足目安：6ロール/);
-          assert.equal(await page.locator('#due-list a').getAttribute('href'),'https://stusaurus.github.io/daily-cost-jp/categories/toilet-paper/');
+          assert.equal(await page.locator('#due-list a').getAttribute('href'),'https://choice-kurashi.com/daily-cost-jp/categories/toilet-paper/');
           await page.locator('#purchase-days').selectOption('7');
           assert.match(await page.locator('#due-list').innerText(),/7日分の不足目安：2ロール/);
           await page.locator('#purchase-days').selectOption('14');
@@ -93,7 +93,7 @@ async function run(){
           await page.reload();
           assert.match(await card('tissue').innerText(),/約 5/);
           assert.match(await card('toilet-paper').innerText(),/約 2/);
-          assert.equal(await card('tissue').locator('a').getAttribute('href'),'https://stusaurus.github.io/daily-cost-jp/categories/tissue/');
+          assert.equal(await card('tissue').locator('a').getAttribute('href'),'https://choice-kurashi.com/daily-cost-jp/categories/tissue/');
           await page.screenshot({path:'qa-replenishment/'+type.name()+'-'+width+'-saved.png',fullPage:true});
           await page.locator('#edit-tissue').click();
           await page.locator('#stock').fill('3');

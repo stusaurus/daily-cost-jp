@@ -90,7 +90,7 @@ def fetch_search_items(params):
         headers={
             "accessKey": core.ACCESS_KEY,
             "Origin": "https://stusaurus.github.io",
-            "Referer": core.SITE_URL,
+            "Referer": "https://stusaurus.github.io/daily-cost-jp/",
             "User-Agent": "daily-cost-jp/0.8",
         },
     )

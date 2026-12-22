@@ -14,7 +14,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
-SITE = "https://stusaurus.github.io/daily-cost-jp/"
+SITE = "https://choice-kurashi.com/daily-cost-jp/"
 QUALITY_URL = SITE + "quality-status.json"
 JOINT_SOURCE = "GA4 + Search Console read-only page triage"
 PATH_PATTERN = re.compile(r"^/(?:[a-z0-9_-]+/)*$", re.IGNORECASE)
@@ -50,7 +50,7 @@ def read_optional(path):
 def fetch_public_quality(url=QUALITY_URL):
     """Best effort; same-site public JSON only. Failure is UNKNOWN, not healthy."""
     parsed = urlsplit(url)
-    if url != QUALITY_URL or parsed.scheme != "https" or parsed.netloc != "stusaurus.github.io":
+    if url != QUALITY_URL or parsed.scheme != "https" or parsed.netloc != "choice-kurashi.com":
         raise ValueError("Quality source must be exact published daily-cost URL")
     try:
         with urlopen(Request(url, headers={"User-Agent": "DailyCost-OperationsTriage/1.0"}),

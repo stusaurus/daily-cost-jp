@@ -1,6 +1,6 @@
 const { chromium } = require('playwright');
 const fs = require('node:fs/promises');
-const ROOT = 'https://stusaurus.github.io/daily-cost-jp/';
+const ROOT = 'https://choice-kurashi.com/daily-cost-jp/';
 const {requestPolicy} = require('./step3_ui_audit.cjs');
 const {isRakutenHref} = require('./ga4_live_cta_audit.cjs');
 const report = { at: new Date().toISOString(), browser: '', pages: [], interactions: [], errors: [],

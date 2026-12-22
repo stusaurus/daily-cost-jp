@@ -7,7 +7,7 @@ from pathlib import Path
 from urllib.parse import urljoin, urlsplit, unquote
 import xml.etree.ElementTree as ET
 
-BASE = 'https://stusaurus.github.io/daily-cost-jp/'
+BASE = 'https://choice-kurashi.com/daily-cost-jp/'
 
 
 def has_one_ga4_config(text):
@@ -73,7 +73,7 @@ def validate(root=Path('site')):
         for link in page.links:
             href = link.get('href', '')
             url = urlsplit(urljoin(BASE + rel, href))
-            if url.hostname == 'stusaurus.github.io' and url.path.startswith('/daily-cost-jp/'):
+            if url.hostname == 'choice-kurashi.com' and url.path.startswith('/daily-cost-jp/'):
                 target = unquote(url.path.removeprefix('/daily-cost-jp/'))
                 if not target or target.endswith('/'): target += 'index.html'
                 if target not in pages: errors.append(f'{rel}: missing page {target}')

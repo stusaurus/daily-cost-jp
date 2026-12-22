@@ -12,7 +12,7 @@ from pathlib import Path
 
 
 SITE = Path("site")
-SITE_URL = "https://stusaurus.github.io/daily-cost-jp/"
+SITE_URL = "https://choice-kurashi.com/daily-cost-jp/"
 DEST = "tools/laundry-cost-per-wash/"
 SCRIPT = "/daily-cost-jp/assets/laundry-per-wash.js"
 
@@ -24,7 +24,7 @@ PAGE = r'''<!doctype html>
 <title>洗濯洗剤は何セット買う？1回費用・必要購入量・支払総額を比較 | 日用品コスパ比較</title>
 <meta name="description" content="洗剤A・Bの使用量と月の洗濯回数から、1〜12か月分の必要セット数、購入支払額、使い残しを計算。1回単価が安くても買いすぎになるかを比較します。">
 <meta name="robots" content="index,follow">
-<link rel="canonical" href="https://stusaurus.github.io/daily-cost-jp/tools/laundry-cost-per-wash/">
+<link rel="canonical" href="https://choice-kurashi.com/daily-cost-jp/tools/laundry-cost-per-wash/">
 <style>
 :root{color-scheme:light;--bg:#f7f5f1;--ink:#242322;--muted:#625e5b;--accent:#b3261e;--line:#ded9d3;--card:#fff}
 *{box-sizing:border-box}

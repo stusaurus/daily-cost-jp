@@ -26,7 +26,7 @@ class Parsed(HTMLParser):
 def fixture():
     return (
         '<!doctype html><html lang="ja"><head><title>洗濯洗剤</title>'
-        '<link rel="canonical" href="https://stusaurus.github.io/daily-cost-jp/categories/laundry/">'
+        '<link rel="canonical" href="https://choice-kurashi.com/daily-cost-jp/categories/laundry/">'
         '</head><body><main class="container">'
         '<h1>洗濯洗剤の比較</h1><section id="ranking">'
         '<a href="https://hb.afl.rakuten.co.jp/test">楽天市場</a>'

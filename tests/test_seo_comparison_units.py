@@ -12,7 +12,7 @@ from comparison_units import comparison_unit
 class SeoComparisonUnitsTests(unittest.TestCase):
     def test_water_category_links_to_existing_annual_cost_calculator_only(self):
         import improve_category_seo as module
-        url = "https://stusaurus.github.io/food-cost-jp/guides/water-server-vs-bottled-water/"
+        url = "https://choice-kurashi.com/food-cost-jp/guides/water-server-vs-bottled-water/"
         guide = module.seo_section("water", "水・ミネラルウォーター", "ミネラルウォーター", "1L")
         self.assertIn(f'href="{url}"', guide)
         self.assertEqual(guide.count(url), 1)
@@ -32,7 +32,7 @@ class SeoComparisonUnitsTests(unittest.TestCase):
             path.parent.mkdir(parents=True)
             source = ('<html><head><title>Before</title>'
                       '<meta name="description" content="Before">'
-                      '<link rel="canonical" href="https://stusaurus.github.io/daily-cost-jp/categories/water/">'
+                      '<link rel="canonical" href="https://choice-kurashi.com/daily-cost-jp/categories/water/">'
                       '</head><body><main class="container">'
                       '<h1>Before</h1><p class="lead">Before</p>'
                       '<section data-fixture="ranking">¥50／1L</section>'
@@ -43,7 +43,7 @@ class SeoComparisonUnitsTests(unittest.TestCase):
             with patch.object(module, "SITE_DIR", root):
                 self.assertTrue(module.enhance_page("water", "水・ミネラルウォーター", "💧", "ミネラルウォーター", payload))
             page = path.read_text(encoding="utf-8")
-            self.assertEqual(page.count("https://stusaurus.github.io/food-cost-jp/guides/water-server-vs-bottled-water/"), 1)
+            self.assertEqual(page.count("https://choice-kurashi.com/food-cost-jp/guides/water-server-vs-bottled-water/"), 1)
             self.assertEqual(page.count('class="category-related-tool"'), 1)
             self.assertEqual(page.count('id="water-related-tool-style"'), 1)
             self.assertEqual(page.count('<link rel="canonical"'), 1)

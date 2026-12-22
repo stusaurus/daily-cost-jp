@@ -7,7 +7,7 @@ const catalog=JSON.parse(fs.readFileSync('site/assets/comparison-catalog.json','
  for(const file of ['index.html','categories/tissue/index.html','today/index.html']){
   const errors=[];const console=new VirtualConsole();console.on('jsdomError',e=>errors.push(e.message));
   const dom=new JSDOM(fs.readFileSync(path.join('site',file),'utf8'),{
-   url:'https://stusaurus.github.io/daily-cost-jp/'+file.replace('index.html',''),runScripts:'dangerously',virtualConsole:console,
+   url:'https://choice-kurashi.com/daily-cost-jp/'+file.replace('index.html',''),runScripts:'dangerously',virtualConsole:console,
    beforeParse(w){w.fetch=async()=>({ok:true,json:async()=>catalog});w.matchMedia=()=>({matches:true,addEventListener(){}});w.HTMLElement.prototype.scrollIntoView=function(){};}
   });
   dom.window.eval(fs.readFileSync('site/assets/purchase-tools.js','utf8'));
@@ -30,7 +30,7 @@ const catalog=JSON.parse(fs.readFileSync('site/assets/comparison-catalog.json','
   if(!last||last.conversion_source!=='saved'||!last.category_id||!last.product_name||!last.page_path||last.operator_test!=='0')throw Error(file+': saved affiliate parameters incomplete');
   dom.window.close();process.stdout.write('Generated scripts and save/compare passed: '+file+'\n');
  }
- const costUrl='https://stusaurus.github.io/food-cost-jp/guides/water-server-vs-bottled-water/';
+ const costUrl='https://choice-kurashi.com/food-cost-jp/guides/water-server-vs-bottled-water/';
  const water=new JSDOM(fs.readFileSync('site/categories/water/index.html','utf8'));
  const dest=[...water.window.document.querySelectorAll('.category-related-tool a')];
  if(dest.length!==1||dest[0].href!==costUrl)throw Error('Water category must link to exactly one existing annual water cost calculator');

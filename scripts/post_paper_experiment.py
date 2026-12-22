@@ -4,7 +4,7 @@ from __future__ import annotations
 import os
 import post_buffer as buffer
 
-URL = ("https://stusaurus.github.io/daily-cost-jp/categories/toilet-paper/"
+URL = ("https://choice-kurashi.com/daily-cost-jp/categories/toilet-paper/"
        "?utm_source=x&utm_medium=social&utm_campaign=paper_length_20261118"
        "&utm_content=length_vs_roll")
 TEXT = (

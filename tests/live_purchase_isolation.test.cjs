@@ -14,7 +14,7 @@ test('context isolation rejects analytics, affiliate destinations and unrelated 
   ['https://item.rakuten.co.jp/shop/item/','document','abort'],
   ['https://example.com/popup','document','abort'],
   ['https://stusaurus.github.io/other-site/','document','abort'],
-  ['https://stusaurus.github.io/daily-cost-jp/products/','document','continue'],
+  ['https://choice-kurashi.com/daily-cost-jp/products/','document','continue'],
   ['https://thumbnail.image.rakuten.co.jp/test','image','continue'],
   ['https://thumbnail.image.rakuten.co.jp/test','document','abort'],
   ['https://daily-cost-api.kiyo0625puma.workers.dev/api/product-search?q=test','fetch','continue'],

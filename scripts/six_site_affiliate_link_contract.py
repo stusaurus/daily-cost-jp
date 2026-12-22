@@ -13,7 +13,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
-ORIGIN = "https://stusaurus.github.io"
+ORIGIN = "https://choice-kurashi.com"
 TARGETS = [
     ("daily", "/daily-cost-jp/categories/laundry/"),
     ("baby", "/baby-cost-jp/diapers/pants/m/"),

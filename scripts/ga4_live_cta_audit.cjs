@@ -9,7 +9,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {URL} = require('node:url');
 
-const SITE = 'https://stusaurus.github.io/daily-cost-jp/';
+const SITE = 'https://choice-kurashi.com/daily-cost-jp/';
 const CORE = ['/categories/laundry/', '/categories/tissue/', '/categories/toilet-paper/'];
 const SIZES = [1440, 390, 320];
 const MAX_PAGES = 5;

@@ -6,7 +6,7 @@ import concurrent.futures
 import json
 import re
 from step4_purchase_audit import load_live
-BASE='https://stusaurus.github.io/daily-cost-jp/'
+BASE='https://choice-kurashi.com/daily-cost-jp/'
 PAGES=('index.html','categories/laundry/index.html','categories/tissue/index.html','categories/toilet-paper/index.html','products/index.html','today/index.html')
 
 def fetch(rel,root):

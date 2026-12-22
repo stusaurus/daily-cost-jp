@@ -134,3 +134,39 @@ class CompletionTests(unittest.TestCase):
         self.assertEqual(len(choose_ranked_items(rows)[1]),8)
 
 if __name__=='__main__':unittest.main()
+
+
+class FormerAddressFallbackTest(unittest.TestCase):
+    """First build after the move: the new address has nothing yet."""
+
+    def _error(self, url, code):
+        import urllib.error
+        return urllib.error.HTTPError(url, code, 'x', {}, None)
+
+    def test_reads_former_address_only_when_new_address_has_nothing(self):
+        import price_observations as po
+        for code in (404, 522):
+            seen = []
+            def fetch(url, code=code):
+                seen.append(url)
+                if url.startswith(po.BASE): raise self._error(url, code)
+                return {'ok': url}
+            with patch('price_observations._fetch_json', side_effect=fetch):
+                self.assertEqual(po.fetch_public('data.json'), {'ok': po.FORMER_BASE + 'data.json'})
+            self.assertEqual(seen, [po.BASE + 'data.json', po.FORMER_BASE + 'data.json'])
+
+    def test_other_errors_do_not_fall_back(self):
+        import price_observations as po
+        def fetch(url):
+            raise self._error(url, 500)
+        with patch('price_observations._fetch_json', side_effect=fetch) as f:
+            with self.assertRaises(Exception):
+                po.fetch_public('data.json')
+            self.assertEqual(f.call_count, 1)
+
+    def test_new_address_is_used_once_published(self):
+        import price_observations as po
+        with patch('price_observations._fetch_json', return_value={'v': 1}) as f:
+            self.assertEqual(po.fetch_public('today/data.json'), {'v': 1})
+        f.assert_called_once_with(po.BASE + 'today/data.json')
+        self.assertTrue(po.BASE.startswith('https://choice-kurashi.com/'))

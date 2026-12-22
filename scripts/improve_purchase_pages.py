@@ -13,7 +13,7 @@ from product_quality import filter_items
 from product_display import clean_display_name
 
 SITE = Path('site')
-BASE = 'https://stusaurus.github.io/daily-cost-jp/'
+BASE = 'https://choice-kurashi.com/daily-cost-jp/'
 PRIORITY = {
     'laundry': ('洗濯洗剤', 'laundry-detergent-cost-per-use'),
     'toilet-paper': ('トイレットペーパー', 'toilet-paper-price-per-meter'),

@@ -81,7 +81,7 @@ def apply(site=Path('site'), config=None):
             continue
         soup = BeautifulSoup(text, 'html.parser')
         canonical = soup.select('link[rel=canonical]')
-        expected = f'https://stusaurus.github.io/daily-cost-jp/categories/{cid}/'
+        expected = f'https://choice-kurashi.com/daily-cost-jp/categories/{cid}/'
         if (len(canonical) != 1 or canonical[0].get('href') != expected or
                 len(soup.select('main')) != 1 or text.count('</main>') != 1 or
                 len(soup.select('h1')) != 1):

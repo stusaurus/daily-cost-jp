@@ -20,7 +20,7 @@ from product_quality import filter_items
 from comparison_units import comparison_unit, quantity_label
 from x_post_strategy import choose_variant, strategy_version
 
-SITE = "https://stusaurus.github.io/daily-cost-jp/"
+SITE = "https://choice-kurashi.com/daily-cost-jp/"
 DATA = Path("site/data.json")
 HOME = Path("site/index.html")
 TODAY_DIR = Path("site/today")

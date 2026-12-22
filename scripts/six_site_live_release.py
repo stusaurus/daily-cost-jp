@@ -13,7 +13,7 @@ from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-ORIGIN = "https://stusaurus.github.io"
+ORIGIN = "https://choice-kurashi.com"
 REPORT = Path("audit-results/six-site-live-release.json")
 
 CHECKS = [

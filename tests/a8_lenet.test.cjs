@@ -13,7 +13,7 @@ const pixel = 'https://www10.a8.net/0.gif?a8mat=4BGCF1+ATDIEQ+2W7Y+67JUA';
 
 function boot(testMode) {
   const dom = new JSDOM('<!doctype html><html><head></head><body><main>' + markup + '</main></body></html>', {
-    url: 'https://stusaurus.github.io/daily-cost-jp/categories/laundry/?test=' + testMode,
+    url: 'https://choice-kurashi.com/daily-cost-jp/categories/laundry/?test=' + testMode,
     runScripts: 'outside-only',
   });
   const {window: w} = dom;

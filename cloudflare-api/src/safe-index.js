@@ -1,6 +1,13 @@
 const PRODUCT_API_URL = "https://openapi.rakuten.co.jp/ichibaproduct/api/Product/Search/20250801";
 const ITEM_API_URL = "https://openapi.rakuten.co.jp/ichibams/api/IchibaItem/Search/20260701";
+// Sent to Rakuten as Origin: the Rakuten app is registered with the former
+// address, so keep it until the app registration itself is updated.
 const ALLOWED_ORIGIN = "https://stusaurus.github.io";
+// Browser origins allowed to call this API: the new address and, while the
+// moved pages remain, the former one.
+const SITE_ORIGINS = ["https://choice-kurashi.com", ALLOWED_ORIGIN];
+const corsOrigin = (origin) => (SITE_ORIGINS.includes(origin) ? origin : SITE_ORIGINS[0]);
+// Sent to Rakuten as Referer (registered former address; see ALLOWED_ORIGIN).
 const SITE_URL = "https://stusaurus.github.io/daily-cost-jp/";
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -659,7 +666,7 @@ function json(data, status = 200, origin = "") {
     "Access-Control-Allow-Methods": "GET, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type",
   });
-  if (!origin || origin === ALLOWED_ORIGIN) headers.set("Access-Control-Allow-Origin", ALLOWED_ORIGIN);
+  if (!origin || SITE_ORIGINS.includes(origin)) headers.set("Access-Control-Allow-Origin", corsOrigin(origin));
   if (status === 200) headers.set("Cache-Control", "public, max-age=0, s-maxage=300, stale-while-revalidate=1800");
   return new Response(JSON.stringify(data), { status, headers });
 }
@@ -673,7 +680,7 @@ export default {
       return new Response(null, {
         status: 204,
         headers: {
-          "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
+          "Access-Control-Allow-Origin": corsOrigin(origin),
           "Access-Control-Allow-Methods": "GET, OPTIONS",
           "Access-Control-Allow-Headers": "Content-Type",
           "Vary": "Origin",
@@ -681,7 +688,7 @@ export default {
       });
     }
     if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405, origin);
-    if (origin && origin !== ALLOWED_ORIGIN) return json({ error: "origin_not_allowed" }, 403, origin);
+    if (origin && !SITE_ORIGINS.includes(origin)) return json({ error: "origin_not_allowed" }, 403, origin);
 
     if (url.pathname === "/" || url.pathname === "/health") {
       return json({ ok: true, service: "daily-cost-api", platform: "cloudflare-workers", matching: "strict-product-identity-v2" }, 200, origin);

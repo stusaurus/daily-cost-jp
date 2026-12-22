@@ -154,7 +154,7 @@ test('correct live SEO metadata is observed without changing the original CTA ve
   const seo = {
     title: 'ティッシュはどこが安い？楽天送料込み価格',
     description: 'ティッシュを1箱あたりで比較。',
-    canonical: 'https://stusaurus.github.io/daily-cost-jp/categories/tissue/',
+    canonical: 'https://choice-kurashi.com/daily-cost-jp/categories/tissue/',
     robots: 'index,follow',
     h1Text: 'ティッシュの値段比較',
   };
@@ -164,7 +164,7 @@ test('correct live SEO metadata is observed without changing the original CTA ve
 test('missing document title and accidental noindex are blocking SEO issues', () => {
   const observation = {...base, seo: {
     title: '', description: '送料込み比較',
-    canonical: 'https://stusaurus.github.io/daily-cost-jp/categories/tissue/',
+    canonical: 'https://choice-kurashi.com/daily-cost-jp/categories/tissue/',
     robots: 'INDEX, NOINDEX',
   }};
   const result = assess(observation);
@@ -176,7 +176,7 @@ test('missing document title and accidental noindex are blocking SEO issues', ()
 test('missing description and incorrect canonical trigger review, never automatic edits', () => {
   const result = assess({...base, seo: {
     title: 'ティッシュの比較', description: '',
-    canonical: 'https://stusaurus.github.io/sotojitaku/',
+    canonical: 'https://choice-kurashi.com/sotojitaku/',
     robots: '',
   }});
   assert.equal(result.status, 'REVIEW');
@@ -187,7 +187,7 @@ test('missing description and incorrect canonical trigger review, never automati
 test('SEO report shows checked title and search evidence gap', () => {
   const record = {...base, seo: {
     title: 'ティッシュの価格比較', description: '送料込み単価',
-    canonical: 'https://stusaurus.github.io/daily-cost-jp/categories/tissue/',
+    canonical: 'https://choice-kurashi.com/daily-cost-jp/categories/tissue/',
     robots: '',
   }};
   const output = markdown({

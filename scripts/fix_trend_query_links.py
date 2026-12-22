@@ -9,7 +9,7 @@ import urllib.error
 from pathlib import Path
 
 PRODUCT_API = "https://openapi.rakuten.co.jp/ichibaproduct/api/Product/Search/20250801"
-SITE = "https://stusaurus.github.io/daily-cost-jp/"
+SITE = "https://choice-kurashi.com/daily-cost-jp/"
 APP_ID = os.environ.get("RAKUTEN_APPLICATION_ID", "")
 ACCESS_KEY = os.environ.get("RAKUTEN_ACCESS_KEY", "")
 AFFILIATE_ID = os.environ.get("RAKUTEN_AFFILIATE_ID", "")
@@ -105,7 +105,7 @@ def has_products(query):
         headers={
             "accessKey": ACCESS_KEY,
             "Origin": "https://stusaurus.github.io",
-            "Referer": SITE,
+            "Referer": "https://stusaurus.github.io/daily-cost-jp/",
             "User-Agent": "daily-cost-jp-trend-link-check/1.1",
         },
     )

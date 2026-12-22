@@ -104,7 +104,7 @@ class PriorityTests(unittest.TestCase):
 
     def test_invalid_site_is_rejected_for_browser_and_joint_evidence(self):
         j = joined()
-        j["site"] = "https://stusaurus.github.io/sotojitaku/"
+        j["site"] = "https://choice-kurashi.com/sotojitaku/"
         b = browser()
         b["site"] = j["site"]
         r = evaluate(j=j, b=b)
@@ -208,7 +208,7 @@ class GroupedEvidenceTests(unittest.TestCase):
         self.assertNotIn('表示=116',text);self.assertEqual(fs,before)
 
     def test_other_sites_paths_and_ranking_remain_separate(self):
-        fs=self.findings();other=copy.deepcopy(fs[1]);other.update(site='https://stusaurus.github.io/food-cost-jp/',site_name='食品')
+        fs=self.findings();other=copy.deepcopy(fs[1]);other.update(site='https://choice-kurashi.com/food-cost-jp/',site_name='食品')
         rank={**fs[1],'code':'GSC_RANK_11_20'}
         different={**fs[1],'path':'/categories/laundry/'}
         self.assertEqual(len(triage.investigation_rows(fs+[other,rank,different])),4)

@@ -7,7 +7,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-SITE = "https://stusaurus.github.io/daily-cost-jp/"
+SITE = "https://choice-kurashi.com/daily-cost-jp/"
 OUT = Path("site")
 RANKING_API = "https://openapi.rakuten.co.jp/ichibaranking/api/IchibaItem/Ranking/20220601"
 APP_ID = os.environ.get("RAKUTEN_APPLICATION_ID", "")
@@ -105,7 +105,7 @@ def fetch_rank_page(page: int):
         headers={
             "accessKey": ACCESS_KEY,
             "Origin": "https://stusaurus.github.io",
-            "Referer": SITE,
+            "Referer": "https://stusaurus.github.io/daily-cost-jp/",
             "User-Agent": "daily-cost-jp-trends/1.0",
         },
     )

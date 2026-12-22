@@ -97,7 +97,7 @@ def write_build_info(root=ROOT):
 def main():
     from price_observations import prepare
     prepare()
-    os.environ.setdefault('SITE_URL', 'https://stusaurus.github.io/daily-cost-jp/')
+    os.environ.setdefault('SITE_URL', 'https://choice-kurashi.com/daily-cost-jp/')
     # Only the generated directory. Never carry old recommendations/OG images
     # into a second build, and never follow a symlink to another directory.
     site = ROOT / 'site'
@@ -121,7 +121,7 @@ def main():
     (site / 'sitemap-test.xml').write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-        '  <url><loc>https://stusaurus.github.io/daily-cost-jp/</loc></url>\n'
+        '  <url><loc>https://choice-kurashi.com/daily-cost-jp/</loc></url>\n'
         '</urlset>\n',
         encoding='utf-8',
     )
