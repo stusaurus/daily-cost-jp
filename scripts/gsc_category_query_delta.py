@@ -84,7 +84,7 @@ def query(session, path, period):
             {"dimension": "page", "operator": "equals",
              "expression": SITE + path.lstrip("/")}]}],
     }
-    url = base.ROOT + "/sites/" + quote(SITE, safe="") + "/searchAnalytics/query"
+    url = base.ROOT + "/sites/" + quote(base.address.gsc_property(SITE), safe="") + "/searchAnalytics/query"
     response = session.post(url, json=payload, timeout=45)
     if response.status_code != 200:
         raise ValueError("GSC query unavailable")
@@ -103,13 +103,14 @@ def analyze(today, session=None, permissions=None):
             "Returned queries are non-exhaustive; anonymized queries can be omitted.",
             "Absent terms are unknown rather than zero and not included in deltas.",
             "Query rows must not be summed as page or site totals.",
+            "The site moved to a new address on 2026-12-22; earlier days exist only at the former address.",
             "No site, authentication, index request, or affiliate changes.",
         ],
     }
     if session is None or permissions is None:
         output["reason"] = "AUTH_OR_PROPERTY_UNAVAILABLE"
         return output
-    if permissions.get(SITE) not in base.AUTHORIZED_LEVELS:
+    if permissions.get(base.address.gsc_property(SITE)) not in base.AUTHORIZED_LEVELS:
         output["reason"] = "EXACT_PROPERTY_ACCESS_MISSING"
         return output
     had_error = False

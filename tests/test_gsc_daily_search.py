@@ -2,9 +2,11 @@
 import copy
 import importlib.util
 import pathlib
+import sys
 import unittest
 
 path = pathlib.Path(__file__).resolve().parents[1] / "scripts" / "gsc_daily_search.py"
+sys.path.insert(0, str(path.parent))
 spec = importlib.util.spec_from_file_location("gsc_daily_search", path)
 target = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(target)
@@ -49,11 +51,11 @@ class DailySearchTests(unittest.TestCase):
     def test_exact_site_scope_only(self):
         self.assertEqual(target.path_from_url(ROOT + "categories/tissue/"), TISSUE)
         for other in (
-            "https://stusaurus.github.io/sotojitaku/",
+            "https://choice-kurashi.com/sotojitaku/",
             "https://fake.example/daily-cost-jp/categories/tissue/",
-            "http://stusaurus.github.io/daily-cost-jp/categories/tissue/",
-            "https://stusaurus.github.io.evil/daily-cost-jp/categories/tissue/",
-            "https://stusaurus.github.io:8888/daily-cost-jp/categories/tissue/",
+            "http://choice-kurashi.com/daily-cost-jp/categories/tissue/",
+            "https://choice-kurashi.com.evil/daily-cost-jp/categories/tissue/",
+            "https://choice-kurashi.com:8888/daily-cost-jp/categories/tissue/",
         ):
             self.assertIsNone(target.path_from_url(other), other)
 
@@ -64,7 +66,7 @@ class DailySearchTests(unittest.TestCase):
             row(["2026-10-07", ROOT + "categories/tissue/"], 1),
             row(["2026-10-07", ROOT + "categories/laundry/"], 3),
             row(["2026-10-07", ROOT + "categories/bath-cleaner/"], 1),
-            row(["2026-10-07", "https://stusaurus.github.io/sotojitaku/"], 1),
+            row(["2026-10-07", "https://choice-kurashi.com/sotojitaku/"], 1),
         ]}
         normalized = target.normalize_daily(site, pages, DATES)
         self.assertEqual(normalized["status"], "OBSERVED_DAILY_ROWS")
@@ -130,7 +132,7 @@ class DailySearchTests(unittest.TestCase):
 
     def test_invalid_property_does_not_mix_other_site_data(self):
         fixture = sample()
-        fixture["site_property"] = "https://stusaurus.github.io/"
+        fixture["site_property"] = "https://choice-kurashi.com/"
         with self.assertRaises(ValueError):
             target.weekly_comparison(fixture)
 

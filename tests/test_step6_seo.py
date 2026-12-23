@@ -266,7 +266,7 @@ class FixedContent(unittest.TestCase):
         self.assertFalse(validate_receipt({'status':'PASS'},{'base_sha':SHA,'candidate_hash':'x'}))
 
 
-GSC_PROPERTY='https://stusaurus.github.io/daily-cost-jp/'  # former URL-prefix property, still read by step6_gsc_sitemaps
+GSC_PROPERTY=a.SITE  # address whose sitemap registration is read
 
 
 class Measurement(unittest.TestCase):

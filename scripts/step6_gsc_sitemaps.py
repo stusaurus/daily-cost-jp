@@ -1,11 +1,12 @@
 """Sitemap registration/download evidence using existing readonly credentials."""
 from urllib.parse import quote
 from gsc_readonly_pilot import SITE, API_ROOT
+from measurement_address import gsc_property
 
 
 def collect_sitemaps(session):
     try:
-        response = session.get(API_ROOT + '/sites/' + quote(SITE, safe='') + '/sitemaps', timeout=30)
+        response = session.get(API_ROOT + '/sites/' + quote(gsc_property(SITE), safe='') + '/sitemaps', timeout=30)
         if response.status_code != 200:
             return {'status': 'UNAVAILABLE', 'http_status': response.status_code,
                     'page_index_status': 'UNCONFIRMED'}

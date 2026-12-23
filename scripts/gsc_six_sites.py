@@ -8,16 +8,24 @@ from pathlib import Path
 from urllib.parse import quote, urlsplit
 from zoneinfo import ZoneInfo
 
+try:
+    from scripts import measurement_address as address
+except ImportError:  # run as a plain script from scripts/
+    import measurement_address as address
+
 ROOT = "https://www.googleapis.com/webmasters/v3"
 SCOPE = "https://www.googleapis.com/auth/webmasters.readonly"
 SITES = (
-    ("日用品", "https://stusaurus.github.io/daily-cost-jp/"),
-    ("ベビー用品", "https://stusaurus.github.io/baby-cost-jp/"),
-    ("ペット用品", "https://stusaurus.github.io/pet-cost-jp/"),
-    ("食品", "https://stusaurus.github.io/food-cost-jp/"),
-    ("ボードゲーム", "https://stusaurus.github.io/kyo-bodo-jp/"),
-    ("SOTOJITAKU", "https://stusaurus.github.io/sotojitaku/"),
+    ("日用品", address.site_url("daily-cost-jp")),
+    ("ベビー用品", address.site_url("baby-cost-jp")),
+    ("ペット用品", address.site_url("pet-cost-jp")),
+    ("食品", address.site_url("food-cost-jp")),
+    ("ボードゲーム", address.site_url("kyo-bodo-jp")),
+    ("SOTOJITAKU", address.site_url("sotojitaku")),
 )
+# The same sites before the move. Read for comparison only; never the status.
+FORMER_SITES = tuple((name, site.replace(address.HOST, address.FORMER_HOST, 1))
+                     for name, site in SITES)
 OUTPUT = Path("audit-results")
 AUTHORIZED_LEVELS = {"siteOwner", "siteFullUser", "siteRestrictedUser"}
 
@@ -82,7 +90,7 @@ def aggregate(payload):
 
 
 def safe_page(url, site):
-    """Reject other github.io projects; paths must remain under this exact prefix."""
+    """Reject other sites on the same host; paths must remain under this exact prefix."""
     try:
         p, base = urlsplit(url), urlsplit(site)
         if (p.scheme != "https" or p.netloc != base.netloc or
@@ -163,8 +171,8 @@ def query(session, site, window, dimensions=None):
     }
     if dimensions:
         body.update({"dimensions": dimensions, "rowLimit": 1000})
-    endpoint = ROOT + "/sites/" + quote(site, safe="") + "/searchAnalytics/query"
-    response = session.post(endpoint, json=body, timeout=45)
+    endpoint = ROOT + "/sites/" + quote(address.gsc_property(site), safe="") + "/searchAnalytics/query"
+    response = session.post(endpoint, json=address.scoped(body, site), timeout=45)
     if response.status_code != 200:
         raise RuntimeError("SEARCH_ANALYTICS_HTTP_" + str(response.status_code))
     return response.json()
@@ -179,7 +187,7 @@ def analyze_site(session, name, site, windows, permissions):
     if permissions is None:
         result["reason"] = "PROPERTY_LIST_UNAVAILABLE"
         return result
-    if permissions.get(site) not in AUTHORIZED_LEVELS:
+    if permissions.get(address.gsc_property(site)) not in AUTHORIZED_LEVELS:
         result["reason"] = "PROPERTY_ACCESS_MISSING"
         return result
     stage = "aggregate"
@@ -224,10 +232,9 @@ def analyze_site(session, name, site, windows, permissions):
     return result
 
 
-def make_report(today, session=None, permissions=None, auth_problem=None):
-    windows = date_windows(today)
+def collect_sites(sites, windows, session, permissions, auth_problem):
     entries = []
-    for name, site in SITES:
+    for name, site in sites:
         if auth_problem:
             entries.append({
                 "name": name, "property": site, "status": "NOT_CONNECTED",
@@ -236,6 +243,13 @@ def make_report(today, session=None, permissions=None, auth_problem=None):
             })
         else:
             entries.append(analyze_site(session, name, site, windows, permissions))
+    return entries
+
+
+def make_report(today, session=None, permissions=None, auth_problem=None):
+    windows = date_windows(today)
+    entries = collect_sites(SITES, windows, session, permissions, auth_problem)
+    former = collect_sites(FORMER_SITES, windows, session, permissions, auth_problem)
     observed = sum(1 for x in entries if x["status"] in ("OBSERVED", "NO_ROWS"))
     return {
         "source": "Google Search Console Search Analytics API (read-only)",
@@ -244,7 +258,10 @@ def make_report(today, session=None, permissions=None, auth_problem=None):
         "date_windows": windows,
         "status": "READY" if observed == len(SITES) else "PARTIAL" if observed else "UNAVAILABLE",
         "sites": entries,
+        "former_address_sites": former,
+        "moved_on": str(address.MOVED_ON),
         "notes": [
+            "The sites moved to " + address.HOST + ". New and former addresses are separate properties; compare them, do not treat either alone as the whole site around the move.",
             "NOT_CONNECTED is not zero impressions; a no-row response is not proof of zero traffic.",
             "Search Console clicks are not X referral visits, GA4 sessions, or Rakuten conversions.",
             "Search Analytics may omit anonymized queries and some low-volume/page rows.",
@@ -281,6 +298,20 @@ def markdown(report):
                                  number("position"), str(delta) if delta is not None else "不明",
                                  item["status"] if "reason" not in item else item["reason"]]) +
                      " |")
+    former = {x["name"]: x for x in report.get("former_address_sites", [])}
+    if former:
+        lines.extend(["", "## 新住所と旧住所の比較（" + report["moved_on"] + " に引っ越し開始）", "",
+                      "| サイト | 期間 | 新住所 表示 / クリック | 旧住所 表示 / クリック |",
+                      "|---|---|---:|---:|"])
+        for item in report["sites"]:
+            for label, key in (("前28日", "prior_28"), ("直近28日", "last_28"),
+                               ("前7日", "prior_7"), ("直近7日", "last_7")):
+                cells = []
+                for source in (item, former.get(item["name"], {})):
+                    m = source.get("windows", {}).get(key, {}).get("metrics")
+                    cells.append(str(m["impressions"]) + " / " + str(m["clicks"]) if m else "不明")
+                lines.append("| " + " | ".join([item["name"], label, *cells]) + " |")
+        lines.extend(["", "※「不明」は0ではありません。新住所は引っ越し前のデータがありません。"])
     lines.extend(["", "## 7日・28日の前期間比較", "",
                   "| サイト | 期間 | 現在表示 / クリック | 前期間表示 / クリック | 表示増減 | クリック増減 | 判定 |",
                   "|---|---|---:|---:|---:|---:|---|"])

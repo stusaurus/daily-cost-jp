@@ -9,9 +9,9 @@ from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
 from ga4_three_day_report import check_response
+from measurement_address import HOSTS
 from report_daily_clicks import aggregate
 
-HOST = "stusaurus.github.io"
 PREFIX = "/daily-cost-jp/"
 FOCUS_PAGES = (
     "/categories/laundry/", "/categories/tissue/", "/categories/toilet-paper/",
@@ -29,7 +29,7 @@ def dates_for(today):
 def path_from_location(value):
     try:
         url = urlsplit(value)
-        if (url.scheme != "https" or url.hostname != HOST or url.username
+        if (url.scheme != "https" or url.hostname not in HOSTS or url.username
                 or url.password or url.port is not None or
                 not url.path.startswith(PREFIX)):
             return None
@@ -300,8 +300,8 @@ def fetch():
         dimension_filter=FilterExpression(and_group=FilterExpressionList(expressions=[
             FilterExpression(filter=Filter(
                 field_name="hostName",
-                string_filter=Filter.StringFilter(
-                    match_type=Filter.StringFilter.MatchType.EXACT, value=HOST))),
+                in_list_filter=Filter.InListFilter(
+                    values=list(HOSTS), case_sensitive=True))),
             FilterExpression(filter=Filter(
                 field_name="pagePath",
                 string_filter=Filter.StringFilter(

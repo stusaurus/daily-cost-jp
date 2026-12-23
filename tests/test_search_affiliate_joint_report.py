@@ -6,11 +6,12 @@ import sys
 import unittest
 
 SCRIPTS = pathlib.Path(__file__).resolve().parents[1] / "scripts"
+sys.path.insert(0, str(SCRIPTS))
 spec = importlib.util.spec_from_file_location("search_affiliate_joint_report", SCRIPTS / "search_affiliate_joint_report.py")
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
 
-SITE = "https://stusaurus.github.io/daily-cost-jp/"
+SITE = "https://choice-kurashi.com/daily-cost-jp/"
 TISSUE = "/categories/tissue/"
 LAUNDRY = "/categories/laundry/"
 TOILET = "/categories/toilet-paper/"
@@ -100,7 +101,7 @@ class JointReportTests(unittest.TestCase):
 
     def test_other_site_is_never_merged(self):
         wrong = gsc_report()
-        wrong["site_property"] = "https://stusaurus.github.io/sotojitaku/"
+        wrong["site_property"] = "https://choice-kurashi.com/sotojitaku/"
         with self.assertRaises(ValueError):
             module.combine(ga4_report(), wrong)
 

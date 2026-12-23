@@ -4,6 +4,9 @@ import unittest
 from scripts import gsc_six_sites as g
 
 
+PROPERTY = "sc-domain:choice-kurashi.com"
+
+
 class Response:
     def __init__(self, status=200, payload=None):
         self.status_code = status
@@ -64,16 +67,15 @@ class SixSiteReportTests(unittest.TestCase):
                     return Response(payload={'rows': []})
                 return Response(payload={'rows': [{
                     'clicks': 0, 'impressions': 0, 'ctr': 0, 'position': 0}]})
-        site = g.SITES[3][1]
         report = g.make_report(dt.date(2026, 10, 14), ZeroSession(),
-                               {site: 'siteRestrictedUser'})
-        self.assertEqual(report['status'], 'PARTIAL')
+                               {PROPERTY: 'siteRestrictedUser'})
+        self.assertEqual(report['status'], 'READY')
         self.assertEqual(report['sites'][3]['status'], 'OBSERVED')
         self.assertEqual(report['sites'][3]['windows']['last_28']['metrics']['impressions'], 0)
-        self.assertEqual(report['sites'][0]['windows'], {})
+        self.assertEqual(report['former_address_sites'][0]['windows'], {})
         rendered = g.markdown(report)
         self.assertIn('| 食品 | 0 | 0 | 0.0% | 不明 |', rendered)
-        self.assertIn('| 日用品 | 不明 |', rendered)
+        self.assertIn('| 日用品 | 直近28日 | 0 / 0 | 不明 |', rendered)
 
     def test_invalid_metrics_rejected(self):
         for item in (
@@ -88,9 +90,9 @@ class SixSiteReportTests(unittest.TestCase):
 
     def test_strict_prefix_blocks_other_sites(self):
         site = g.SITES[0][1]
-        self.assertIsNone(g.safe_page("https://stusaurus.github.io/baby-cost-jp/", site))
-        self.assertIsNone(g.safe_page("https://stusaurus.github.io/daily-cost-jp-other/", site))
-        self.assertIsNone(g.safe_page("http://stusaurus.github.io/daily-cost-jp/", site))
+        self.assertIsNone(g.safe_page("https://choice-kurashi.com/baby-cost-jp/", site))
+        self.assertIsNone(g.safe_page("https://choice-kurashi.com/daily-cost-jp-other/", site))
+        self.assertIsNone(g.safe_page("http://choice-kurashi.com/daily-cost-jp/", site))
         self.assertEqual(g.safe_page(site + "categories/tissue/", site), "/categories/tissue/")
 
     def test_missing_permission_does_not_trigger_api_query(self):
@@ -102,16 +104,29 @@ class SixSiteReportTests(unittest.TestCase):
         self.assertIn("不明", g.markdown(report))
         self.assertNotIn("| 日用品 | 0 |", g.markdown(report))
 
-    def test_partial_access_does_not_fake_remaining_five_sites(self):
+    def test_former_address_is_compared_but_never_counts_as_the_new_one(self):
         session = FakeSession()
-        first = g.SITES[0][1]
-        report = g.make_report(dt.date(2026, 10, 14), session, {first: "siteRestrictedUser"})
-        self.assertEqual(report["status"], "PARTIAL")
-        self.assertEqual(report["sites"][0]["status"], "OBSERVED")
-        self.assertEqual(report["sites"][0]["top_pages"][0]["path"], "/categories/tissue/")
-        self.assertEqual(report["sites"][1]["status"], "NOT_CONNECTED")
+        former = g.FORMER_SITES[0][1]
+        self.assertEqual(former, "https://stusaurus.github.io/daily-cost-jp/")
+        report = g.make_report(dt.date(2026, 10, 14), session, {former: "siteRestrictedUser"})
+        self.assertEqual(report["status"], "UNAVAILABLE")
+        self.assertEqual({s["status"] for s in report["sites"]}, {"NOT_CONNECTED"})
+        self.assertEqual(report["former_address_sites"][0]["status"], "OBSERVED")
+        self.assertEqual(report["former_address_sites"][1]["status"], "NOT_CONNECTED")
         self.assertEqual(len(session.calls), 6)
-        self.assertTrue(all(call[1]["dataState"] == "final" for call in session.calls))
+        self.assertTrue(all("dimensionFilterGroups" not in call[1] for call in session.calls))
+        self.assertIn("| 日用品 | 直近28日 | 不明 | 30 / 1 |", g.markdown(report))
+
+    def test_shared_property_queries_are_limited_to_one_site(self):
+        session = FakeSession()
+        g.analyze_site(session, "日用品", g.SITES[0][1], g.date_windows(dt.date(2026, 10, 14)),
+                       {PROPERTY: "siteRestrictedUser"})
+        self.assertEqual(len(session.calls), 6)
+        for url, body, _ in session.calls:
+            self.assertIn("/sites/sc-domain%3Achoice-kurashi.com/", url)
+            self.assertEqual(body["dataState"], "final")
+            rule = body["dimensionFilterGroups"][0]["filters"][0]
+            self.assertEqual(rule["expression"], r"^https://choice-kurashi\.com/daily-cost-jp/")
 
     def test_page_comparison_preserves_missing_rows(self):
         now = [{"path": "/categories/laundry/", "impressions": 72, "clicks": 0},
@@ -142,7 +157,7 @@ class SixSiteReportTests(unittest.TestCase):
         result = g.analyze_site(
             PeriodSession(), "日用品", site,
             g.date_windows(dt.date(2026, 10, 14)),
-            {site: "siteRestrictedUser"})
+            {PROPERTY: "siteRestrictedUser"})
         self.assertEqual(result["status"], "OBSERVED")
         self.assertEqual(result["page_changes_28d"][0]["change_impressions"], -58)
         self.assertEqual(result["page_changes_28d"][0]["change_clicks"], -2)
@@ -156,7 +171,7 @@ class SixSiteReportTests(unittest.TestCase):
         site = g.SITES[0][1]
         result = g.analyze_site(PriorUnavailable(), "日用品", site,
                                 g.date_windows(dt.date(2026, 10, 14)),
-                                {site: "siteRestrictedUser"})
+                                {PROPERTY: "siteRestrictedUser"})
         self.assertEqual(result["status"], "OBSERVED")
         self.assertEqual(result["prior_page_coverage"]["status"], "UNAVAILABLE")
         self.assertEqual(result["page_changes_28d"], [])
@@ -172,7 +187,7 @@ class SixSiteReportTests(unittest.TestCase):
     def test_markdown_contains_both_comparison_windows_and_status(self):
         session = FakeSession()
         report = g.make_report(dt.date(2026, 10, 14), session,
-                               {site: "siteRestrictedUser" for _, site in g.SITES})
+                               {PROPERTY: "siteRestrictedUser"})
         rendered = g.markdown(report)
         self.assertEqual(report['data_timezone'], 'America/Los_Angeles')
         self.assertIn('| 日用品 | 7日 | 30 / 1 | 30 / 1 | 0 (0.0%) | 0 | OBSERVE |', rendered)
@@ -191,7 +206,7 @@ class SixSiteReportTests(unittest.TestCase):
         site = g.SITES[3][1]
         result = g.analyze_site(InvalidSession(), '食品', site,
                                g.date_windows(dt.date(2026, 10, 14)),
-                               {site: 'siteRestrictedUser'})
+                               {PROPERTY: 'siteRestrictedUser'})
         self.assertEqual(result['status'], 'NOT_CONNECTED')
         self.assertEqual(result['reason'], 'INVALID_API_RESPONSE')
         self.assertEqual(result['diagnostic'], {'stage': 'last_7', 'metrics': {

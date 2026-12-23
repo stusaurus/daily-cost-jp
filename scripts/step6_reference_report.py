@@ -44,7 +44,7 @@ def main():
         print('STEP6 reference: existing authenticated run',run['id'])
     except Exception:
         out.write_text(json.dumps({'source':'Search Console Search Analytics API','status':'NOT_CONNECTED',
-                                   'site_property':'https://stusaurus.github.io/daily-cost-jp/'}))
+                                   'site_property':'https://choice-kurashi.com/daily-cost-jp/'}))
         print('STEP6 reference: unavailable, not zero traffic')
 
 

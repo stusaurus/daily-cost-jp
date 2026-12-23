@@ -12,7 +12,12 @@ import json
 import os
 from pathlib import Path
 
-SITE = "https://stusaurus.github.io/daily-cost-jp/"
+try:
+    from scripts.measurement_address import gsc_property, site_url
+except ImportError:  # run as a plain script from scripts/
+    from measurement_address import gsc_property, site_url
+
+SITE = site_url("daily-cost-jp")
 URLS = (
     SITE + "categories/laundry/",
     SITE + "categories/tissue/",
@@ -55,7 +60,7 @@ def collect(session):
     for url in URLS:
         try:
             response = session.post(
-                API, json={"inspectionUrl": url, "siteUrl": SITE},
+                API, json={"inspectionUrl": url, "siteUrl": gsc_property(SITE)},
                 timeout=35,
             )
             if response.status_code != 200:

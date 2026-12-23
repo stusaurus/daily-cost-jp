@@ -36,16 +36,32 @@ class Session:
                          'rowCount': 0, 'metadata': {'timeZone': 'Asia/Tokyo'}})
 
 
+def filter_values(expressions):
+    """field -> value; both addresses of the site stay visible as a list."""
+    values = {}
+    for x in expressions:
+        if 'orGroup' in x:
+            parts = [y['filter'] for y in x['orGroup']['expressions']]
+            values[parts[0]['fieldName']] = [p['stringFilter']['value'] for p in parts]
+        else:
+            f = x['filter']
+            values[f['fieldName']] = f['stringFilter']['value'] if 'stringFilter' in f else f['inListFilter']['values']
+    return values
+
+
+BOTH_HOSTS = ['choice-kurashi.com', 'stusaurus.github.io']
+
+
 class FiveSitesTests(unittest.TestCase):
     def test_completed_windows(self):
         self.assertEqual(g.windows(dt.date(2026,10,23)), {'7':['2026-10-15','2026-10-21'], '28':['2026-09-24','2026-10-21']})
 
     def test_exact_host_url_and_path_filters_without_page_row_summing(self):
         f=g.filters('food-cost-jp', '7', '1')['andGroup']['expressions']
-        values={x['filter']['fieldName']:x['filter']['stringFilter']['value'] for x in f}
-        self.assertEqual(values['hostName'], 'stusaurus.github.io')
+        values=filter_values(f)
+        self.assertEqual(values['hostName'], BOTH_HOSTS)
         self.assertEqual(values['pagePath'], '/food-cost-jp/')
-        self.assertEqual(values['pageLocation'], 'https://stusaurus.github.io/food-cost-jp/')
+        self.assertEqual(values['pageLocation'], ['https://'+h+'/food-cost-jp/' for h in BOTH_HOSTS])
         self.assertEqual(values['streamId'], '7')
         self.assertEqual(values['customEvent:operator_test'], '1')
         with self.assertRaises(ValueError):g.filters('food-cost-jp-evil')
@@ -205,7 +221,7 @@ class WeeklyFunnelEvidenceTests(unittest.TestCase):
     def test_food_measurement_requires_complete_bounded_response(self):
         class Page(BytesIO):
             status = 200
-            url = 'https://stusaurus.github.io/food-cost-jp/'
+            url = 'https://choice-kurashi.com/food-cost-jp/'
 
         body = b' ' * 2_109_700 + b'G-GFVSZ8YDQ5'
         with patch.object(g, 'urlopen', return_value=Page(body)):
@@ -245,10 +261,9 @@ class PinterestCampaignEvidenceTests(unittest.TestCase):
         _, url, payload = session.calls[0]
         self.assertEqual(url, g.DATA+'properties/552907444:runReport')
         self.assertEqual(payload['dateRanges'], [{'startDate':'2026-11-27','endDate':'2026-11-29'}])
-        values = {x['filter']['fieldName']:x['filter']['stringFilter']['value']
-                  for x in payload['dimensionFilter']['andGroup']['expressions']}
-        self.assertEqual(values, {'hostName':'stusaurus.github.io',
-            'pagePath':'/baby-cost-jp/', 'pageLocation':'https://stusaurus.github.io/baby-cost-jp/',
+        values = filter_values(payload['dimensionFilter']['andGroup']['expressions'])
+        self.assertEqual(values, {'hostName':BOTH_HOSTS,
+            'pagePath':'/baby-cost-jp/', 'pageLocation':['https://'+h+'/baby-cost-jp/' for h in BOTH_HOSTS],
             'streamId':'7', 'sessionManualSource':'pinterest',
             'sessionManualMedium':'organic_social', 'sessionManualCampaignName':'diaper_checkout_p01'})
 

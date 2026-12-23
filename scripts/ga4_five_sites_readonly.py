@@ -3,13 +3,17 @@ import datetime as dt
 import json
 import re
 from pathlib import Path
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
+try:
+    from scripts.measurement_address import HOST, HOSTS
+except ImportError:  # run as a plain script from scripts/
+    from measurement_address import HOST, HOSTS
+
 # Food homepage exceeded 2 MB with product history. Never parse a truncated page.
 MAX_PUBLIC_HTML_BYTES = 3_000_000
-HOST = 'stusaurus.github.io'
 SITES = ('baby-cost-jp', 'pet-cost-jp', 'food-cost-jp', 'kyo-bodo-jp', 'sotojitaku')
 ADMIN = 'https://analyticsadmin.googleapis.com/v1beta/'
 DATA = 'https://analyticsdata.googleapis.com/v1beta/'
@@ -61,7 +65,7 @@ def published_measurement(site):
         raise ValueError('Unknown site')
     url = 'https://' + HOST + '/' + site + '/'
     try:
-        with urlopen(url, timeout=25) as response:
+        with urlopen(Request(url, headers={'User-Agent': 'DailyCost-Measurement/1.0'}), timeout=25) as response:
             if response.status != 200 or response.url != url:
                 return {'status': 'UNAVAILABLE'}
             raw = response.read(MAX_PUBLIC_HTML_BYTES + 1)
@@ -76,7 +80,7 @@ def published_measurement(site):
 def safe_default_uri(value):
     try:
         u = urlsplit(value)
-        if (u.scheme == 'https' and u.hostname == HOST and not u.username and not u.password
+        if (u.scheme == 'https' and u.hostname in HOSTS and not u.username and not u.password
                 and u.port is None and not u.query and not u.fragment
                 and u.path in ['/'+s+'/' for s in (*SITES, 'daily-cost-jp')]):
             return value
@@ -136,8 +140,11 @@ def filters(site, stream=None, flag=None):
         raise ValueError('Unknown site')
     def exact(field, value, match='EXACT'):
         return {'filter': {'fieldName': field, 'stringFilter': {'matchType': match, 'value': value, 'caseSensitive': True}}}
-    expr = [exact('hostName', HOST), exact('pagePath', '/'+site+'/', 'BEGINS_WITH'),
-            exact('pageLocation', 'https://'+HOST+'/'+site+'/', 'BEGINS_WITH')]
+    # Visits before and after the move form one series in the same property.
+    expr = [{'filter': {'fieldName': 'hostName', 'inListFilter': {'values': list(HOSTS), 'caseSensitive': True}}},
+            exact('pagePath', '/'+site+'/', 'BEGINS_WITH'),
+            {'orGroup': {'expressions': [exact('pageLocation', 'https://'+host+'/'+site+'/', 'BEGINS_WITH')
+                                         for host in HOSTS]}}]
     if stream:
         if not str(stream).isdigit():
             raise ValueError('Invalid stream')

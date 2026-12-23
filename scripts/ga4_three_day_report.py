@@ -11,9 +11,10 @@ import os
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from measurement_address import HOST, HOSTS
 from report_daily_clicks import aggregate
 
-PROJECT_SITE = "stusaurus.github.io/daily-cost-jp"
+PROJECT_SITE = HOST + "/daily-cost-jp"
 METRIC_KEYS = (
     "production_operator", "production_non_operator", "production_unknown",
     "development", "other_site", "unscoped",
@@ -226,9 +227,8 @@ def fetch():
         dimension_filter=FilterExpression(and_group=FilterExpressionList(expressions=[
             FilterExpression(filter=Filter(
                 field_name="hostName",
-                string_filter=Filter.StringFilter(
-                    match_type=Filter.StringFilter.MatchType.EXACT,
-                    value="stusaurus.github.io"))),
+                in_list_filter=Filter.InListFilter(
+                    values=list(HOSTS), case_sensitive=True))),
             FilterExpression(filter=Filter(
                 field_name="pagePath",
                 string_filter=Filter.StringFilter(

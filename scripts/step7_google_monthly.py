@@ -10,7 +10,8 @@ from urllib.parse import quote
 from zoneinfo import ZoneInfo
 from ga4_three_day_report import check_response
 from report_daily_clicks import aggregate
-from gsc_readonly_pilot import SITE, API_ROOT, PROPERTY_SCOPE, aggregate_response
+from gsc_readonly_pilot import SITE, FORMER_SITE, API_ROOT, PROPERTY_SCOPE, aggregate_response
+from measurement_address import DAILY_MOVED_ON, HOSTS, gsc_property, scoped
 
 SOURCE='step7-google-monthly-v1'
 
@@ -70,7 +71,7 @@ def fetch_ga4(start,end):
         values=[d.value for d in row.dimension_values]
         clicks.append((dt.datetime.strptime(values[0],'%Y%m%d').date(),values[1],values[2] if registered else '',int(row.metric_values[0].value)))
     filters=FilterExpression(and_group=FilterExpressionList(expressions=[
-        FilterExpression(filter=Filter(field_name='hostName',string_filter=Filter.StringFilter(value='stusaurus.github.io',match_type=Filter.StringFilter.MatchType.EXACT))),
+        FilterExpression(filter=Filter(field_name='hostName',in_list_filter=Filter.InListFilter(values=list(HOSTS),case_sensitive=True))),
         FilterExpression(filter=Filter(field_name='pagePath',string_filter=Filter.StringFilter(value='/daily-cost-jp/',match_type=Filter.StringFilter.MatchType.BEGINS_WITH)))]))
     views=[]
     for row in request(['date','pagePath'],'screenPageViews',filters):
@@ -78,28 +79,43 @@ def fetch_ga4(start,end):
         views.append((dt.datetime.strptime(values[0],'%Y%m%d').date(),values[1],int(row.metric_values[0].value)))
     return ga4_aggregate(clicks,views,start,end,registered)
 
+def merge_addresses(parts):
+    """One month across the move: counts add up, position is impression-weighted."""
+    found=[p for p in parts if p]
+    if len(found)<2:return found[0] if found else None
+    clicks=sum(p['clicks'] for p in found);shown=sum(p['impressions'] for p in found)
+    return {'clicks':clicks,'impressions':shown,'ctr':round(clicks/shown,6) if shown else 0,
+            'position':round(sum(p['position']*p['impressions'] for p in found)/shown,2) if shown else 1}
+
 def fetch_gsc(start,end):
     if end>dt.datetime.now(ZoneInfo('America/Los_Angeles')).date()-dt.timedelta(days=3):
         return {'status':'WAIT_FOR_FINAL_DATA','calendar':'America/Los_Angeles','metrics':None,'observed_days':None}
     import google.auth
     from google.auth.transport.requests import AuthorizedSession
     credentials,_=google.auth.default(scopes=[PROPERTY_SCOPE]);session=AuthorizedSession(credentials)
-    def query(extra):
-        response=session.post(API_ROOT+'/sites/'+quote(SITE,safe='')+'/searchAnalytics/query',
-            json={'startDate':start.isoformat(),'endDate':end.isoformat(),'type':'web','dataState':'final',**extra},timeout=45)
+    # Before the move only the former address had data; afterwards it may still
+    # be shown for a while, so both are read. Any failure leaves the month unknown.
+    sites=[FORMER_SITE] if end<DAILY_MOVED_ON else [SITE,FORMER_SITE]
+    def query(site,extra):
+        response=session.post(API_ROOT+'/sites/'+quote(gsc_property(site),safe='')+'/searchAnalytics/query',
+            json=scoped({'startDate':start.isoformat(),'endDate':end.isoformat(),'type':'web','dataState':'final',**extra},site),timeout=45)
         if response.status_code!=200:raise ValueError('API unavailable')
         return response.json()
-    data=aggregate_response(query({}));dates=set()
-    for row in query({'dimensions':['date'],'rowLimit':100}).get('rows',[]):
-        date=dt.date.fromisoformat(row['keys'][0])
-        if not start<=date<=end or date in dates:raise ValueError('Invalid day row')
-        dates.add(date)
-    return {'status':data['status'],'calendar':'America/Los_Angeles','metrics':data['metrics'],'observed_days':len(dates)}
+    data=[aggregate_response(query(site,{})) for site in sites];dates=set()
+    for site in sites:
+        seen=set()
+        for row in query(site,{'dimensions':['date'],'rowLimit':100}).get('rows',[]):
+            date=dt.date.fromisoformat(row['keys'][0])
+            if not start<=date<=end or date in seen:raise ValueError('Invalid day row')
+            seen.add(date)
+        dates|=seen
+    return {'status':'OBSERVED' if any(d['status']=='OBSERVED' for d in data) else 'NO_ROWS',
+            'calendar':'America/Los_Angeles','metrics':merge_addresses([d['metrics'] for d in data]),'observed_days':len(dates)}
 
 def validate(obj):
     """Whitelist before copying a public aggregate into a private comparison."""
     keys={'source','site','month','period','generated_at_utc','status','gsc','ga4','cross_source_user_join','revenue_status'}
-    if not isinstance(obj,dict) or set(obj)!=keys or obj['source']!=SOURCE or obj['site']!=SITE or obj['cross_source_user_join'] is not False or obj['revenue_status']!='NOT_CONNECTED':raise ValueError('Unknown monthly aggregate')
+    if not isinstance(obj,dict) or set(obj)!=keys or obj['source']!=SOURCE or obj['site'] not in (SITE,FORMER_SITE) or obj['cross_source_user_join'] is not False or obj['revenue_status']!='NOT_CONNECTED':raise ValueError('Unknown monthly aggregate')
     start=dt.date.fromisoformat(obj['month']+'-01');end=start.replace(day=calendar.monthrange(start.year,start.month)[1])
     if obj['period']!=[start.isoformat(),end.isoformat()] or end>=dt.datetime.now(ZoneInfo('Asia/Tokyo')).date().replace(day=1):raise ValueError('Incomplete month')
     stamp=dt.datetime.fromisoformat(obj['generated_at_utc'])

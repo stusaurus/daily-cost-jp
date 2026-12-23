@@ -10,7 +10,7 @@ import json
 import os
 from pathlib import Path
 from zoneinfo import ZoneInfo
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 from urllib.parse import quote, urlsplit, urljoin
 from html.parser import HTMLParser
 
@@ -29,7 +29,7 @@ def sitemap_evidence(session, site):
     if site not in dict(base.SITES).values():
         raise ValueError("unconfigured sitemap property")
     target = site + "sitemap.xml"
-    endpoint = base.ROOT + "/sites/" + quote(site, safe="") + "/sitemaps"
+    endpoint = base.ROOT + "/sites/" + quote(base.address.gsc_property(site), safe="") + "/sitemaps"
     fields = ("path", "isPending", "lastSubmitted", "lastDownloaded", "type", "errors", "warnings")
 
     def safe_row(row):
@@ -207,7 +207,7 @@ def public_state(url):
     Do not spend URL Inspection quota on dead, redirected or non-HTML targets.
     """
     try:
-        with urlopen(url, timeout=20) as response:
+        with urlopen(Request(url, headers={"User-Agent": "DailyCost-SearchDiagnostics/1.0"}), timeout=20) as response:
             status, final = response.status, response.url
             content_type = response.headers.get("Content-Type", "")
             raw = response.read(MAX_PUBLIC_HTML_BYTES + 1)
@@ -233,7 +233,7 @@ def inspect_url(session, site, path):
     if not path.startswith("/") or path.startswith("//") or any(x in path for x in ("?", "#", "\\", "\n", "\r")):
         raise ValueError("non-canonical target path")
     url = site + path.lstrip("/")
-    response = session.post(INDEX_ENDPOINT, json={"inspectionUrl": url, "siteUrl": site}, timeout=45)
+    response = session.post(INDEX_ENDPOINT, json={"inspectionUrl": url, "siteUrl": base.address.gsc_property(site)}, timeout=45)
     if response.status_code != 200:
         return {"path": path, "status": "UNAVAILABLE", "reason": "INSPECTION_HTTP_" + str(response.status_code)}
     payload = response.json()
@@ -265,7 +265,7 @@ def site_diagnostics(session, name, site, windows, permissions):
     if permissions is None:
         result["reason"] = "PROPERTY_LIST_UNAVAILABLE"
         return result
-    if permissions.get(site) not in base.AUTHORIZED_LEVELS:
+    if permissions.get(base.address.gsc_property(site)) not in base.AUTHORIZED_LEVELS:
         result["reason"] = "PROPERTY_ACCESS_MISSING"
         return result
     errors = []
@@ -322,7 +322,7 @@ def make_report(today, session=None, permissions=None, auth_problem=None, includ
                           "analytics": {}, "inspection": []})
         else:
             item = site_diagnostics(session, name, site, windows, permissions)
-            if include_sitemaps and permissions and permissions.get(site) in base.AUTHORIZED_LEVELS:
+            if include_sitemaps and permissions and permissions.get(base.address.gsc_property(site)) in base.AUTHORIZED_LEVELS:
                 item["sitemaps"] = sitemap_evidence(session, site)
             sites.append(item)
     passed = sum(s["status"] == "OBSERVED" for s in sites)

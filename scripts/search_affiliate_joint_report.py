@@ -9,7 +9,9 @@ import json
 import re
 from pathlib import Path
 
-GSC_SITE = "https://stusaurus.github.io/daily-cost-jp/"
+from measurement_address import site_url
+
+GSC_SITE = site_url("daily-cost-jp")
 CORE = ("/categories/laundry/", "/categories/tissue/", "/categories/toilet-paper/")
 VALID_PATH = re.compile(r"^/(?:[a-z0-9_/-]*)$", re.IGNORECASE)
 SOURCE_GSC = "Search Console Search Analytics API"
@@ -107,7 +109,7 @@ def combine(ga4, gsc):
         if not isinstance(gsc, dict) or gsc.get("source") != SOURCE_GSC:
             raise ValueError("GSC source mismatch")
         if gsc.get("site_property") != GSC_SITE:
-            raise ValueError("GSC URL-prefix property mismatch")
+            raise ValueError("GSC site address mismatch")
         status = gsc.get("status", "GSC_UNKNOWN")
         reason = gsc.get("reason", "")
         gsc_ok = status in ("PROVISIONAL", "TOP_ROW_COVERAGE_UNCERTAIN")
