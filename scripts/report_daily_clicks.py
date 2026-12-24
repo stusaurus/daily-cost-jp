@@ -9,6 +9,11 @@ import sys
 from collections import Counter
 from urllib.parse import urlsplit
 
+try:
+    from scripts.measurement_address import HOSTS
+except ImportError:  # run as a plain script from scripts/
+    from measurement_address import HOSTS
+
 
 def aggregate(rows):
     counts = Counter(production_operator=0, production_non_operator=0,
@@ -24,7 +29,7 @@ def aggregate(rows):
             bucket = 'unscoped'
         elif url.hostname in ('localhost', '127.0.0.1', '::1'):
             bucket = 'development'
-        elif url.hostname != 'stusaurus.github.io' or not url.path.startswith('/daily-cost-jp/'):
+        elif url.hostname not in HOSTS or not url.path.startswith('/daily-cost-jp/'):
             bucket = 'other_site'
         else:
             flag = row.get('operator_test', '').strip()

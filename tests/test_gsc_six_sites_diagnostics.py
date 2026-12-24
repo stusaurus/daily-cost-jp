@@ -1,10 +1,23 @@
 import datetime as dt
+import re
 import unittest
 from unittest.mock import patch
 from io import BytesIO
 from urllib.parse import unquote
 
 from scripts import gsc_six_sites_diagnostics as g
+
+
+PROPERTY = "sc-domain:choice-kurashi.com"
+
+
+def filtered_site(body):
+    """The one configured site that the shared-property filter lets through."""
+    rule = body["dimensionFilterGroups"][0]["filters"][0]
+    assert (rule["dimension"], rule["operator"]) == ("page", "includingRegex")
+    matched = [site for _, site in g.base.SITES if re.search(rule["expression"], site)]
+    assert len(matched) == 1
+    return matched[0]
 
 
 class Response:
@@ -29,9 +42,11 @@ class FakeSession:
                 "googleCanonical": json["inspectionUrl"],
             }}})
         dimension = json.get("dimensions")
-        key = "2026-10-10" if dimension == ["date"] else unquote(url.split("/sites/")[1].split("/searchAnalytics")[0]) if dimension == ["page"] else "紙おむつ 価格 比較"
+        assert unquote(url.split("/sites/")[1].split("/searchAnalytics")[0]) == PROPERTY
+        site = filtered_site(json)
+        key = "2026-10-10" if dimension == ["date"] else site if dimension == ["page"] else "紙おむつ 価格 比較"
         return Response(payload={"rows": [{
-            "keys": ([key, unquote(url.split("/sites/")[1].split("/searchAnalytics")[0])] if dimension == ["query", "page"] else [key]), "clicks": 0, "impressions": 2, "ctr": 0.0, "position": 21.0,
+            "keys": ([key, site] if dimension == ["query", "page"] else [key]), "clicks": 0, "impressions": 2, "ctr": 0.0, "position": 21.0,
         }]})
 
 
@@ -64,7 +79,7 @@ class DiagnosticsTests(unittest.TestCase):
     def test_comparison_requests_use_independent_final_windows_and_dimensions(self):
         session = FakeSession()
         result = g.site_diagnostics(session, self.first_name, self.first_site,
-                                    self.windows, {self.first_site: "siteRestrictedUser"})
+                                    self.windows, {PROPERTY: "siteRestrictedUser"})
         for stem, dims in (("queries", ["query"]), ("query_pages", ["query", "page"]),
                            ("pages", ["page"])):
             for suffix, window in (("28d", "last_28"), ("7d", "last_7"),
@@ -102,7 +117,7 @@ class DiagnosticsTests(unittest.TestCase):
         session = FakeSession()
         result = g.inspect_url(session, self.first_site, "/categories/tissue/")
         self.assertEqual(result["verdict"], "PASS")
-        self.assertEqual(session.calls[0][1]["siteUrl"], self.first_site)
+        self.assertEqual(session.calls[0][1]["siteUrl"], PROPERTY)
         self.assertEqual(session.calls[0][1]["inspectionUrl"], self.first_site + "categories/tissue/")
         for path in ("//evil.org", "/hello?modify=1"):
             with self.assertRaises(ValueError):
@@ -122,18 +137,17 @@ class DiagnosticsTests(unittest.TestCase):
                 return Response(payload={"inspectionResult": {}})
         self.assertEqual(g.inspect_url(Missing(), self.first_site, "/")["status"], "UNAVAILABLE")
 
-    def test_one_site_access_keeps_other_five_unknown(self):
+    def test_former_property_access_does_not_open_the_new_address(self):
         session = FakeSession()
-        result = g.make_report(dt.date(2026, 10, 18), session, {self.first_site: "siteRestrictedUser"})
-        self.assertEqual(result["status"], "PARTIAL")
-        self.assertEqual(result["sites"][0]["status"], "OBSERVED")
-        self.assertEqual(result["sites"][1]["status"], "NOT_CONNECTED")
-        self.assertEqual(len(session.calls), 13 + len(g.TARGET_PATHS[self.first_name]))
-        self.assertTrue(all(call[1].get("dataState") == "final" for call in session.calls[:13]))
+        result = g.make_report(dt.date(2026, 10, 18), session,
+                               {site: "siteOwner" for _, site in g.base.FORMER_SITES})
+        self.assertEqual(result["status"], "UNAVAILABLE")
+        self.assertEqual({s["reason"] for s in result["sites"]}, {"PROPERTY_ACCESS_MISSING"})
+        self.assertEqual(session.calls, [])
 
     def test_all_six_return_report(self):
         session = FakeSession()
-        permissions = {site: "siteRestrictedUser" for _, site in g.base.SITES}
+        permissions = {PROPERTY: "siteRestrictedUser"}
         result = g.make_report(dt.date(2026, 10, 18), session, permissions)
         self.assertEqual(result["status"], "READY")
         self.assertIn("ボードゲーム", g.markdown(result))
@@ -146,7 +160,7 @@ class DiagnosticsTests(unittest.TestCase):
                     return Response(503)
                 return super().post(url, json=json, timeout=timeout)
         result = g.site_diagnostics(Broken(), self.first_name, self.first_site,
-                                    self.windows, {self.first_site: "siteRestrictedUser"})
+                                    self.windows, {PROPERTY: "siteRestrictedUser"})
         self.assertEqual(result["status"], "PARTIAL")
         self.assertEqual(result["analytics"]["queries_28d"]["status"], "UNAVAILABLE")
         self.assertEqual(result["inspection"][0]["status"], "OBSERVED_SNAPSHOT")
@@ -203,7 +217,7 @@ class PairAndPublicTests(unittest.TestCase):
         name, site = g.base.SITES[0]
         session = FakeSession()
         with patch.object(g, "public_state", return_value={"status": "PUBLIC_CHECK_UNAVAILABLE"}):
-            result = g.site_diagnostics(session, name, site, g.base.date_windows(dt.date(2026, 10, 18)), {site: "siteRestrictedUser"})
+            result = g.site_diagnostics(session, name, site, g.base.date_windows(dt.date(2026, 10, 18)), {PROPERTY: "siteRestrictedUser"})
         self.assertEqual(result["status"], "PARTIAL")
         self.assertEqual(len(session.calls), 13)
         self.assertTrue(all(r["status"] == "UNAVAILABLE" and "verdict" not in r for r in result["inspection"]))
@@ -217,7 +231,8 @@ class PairAndPublicTests(unittest.TestCase):
         with patch.object(g, "urlopen", return_value=Page(b'<link rel="canonical" href="self"><meta name="robots" content="index,follow">')) as opened:
             result = g.public_state(site)
             self.assertEqual(result["canonical"], ["self"])
-            self.assertEqual(opened.call_args.args, (site,))
+            self.assertEqual(opened.call_args.args[0].full_url, site)
+            self.assertEqual(list(opened.call_args.args[0].headers), ["User-agent"])
         with patch.object(g, "urlopen", return_value=Page(b" " * 2_109_700 + b"<h1>Food</h1>")):
             self.assertEqual(g.public_state(site)["h1"], ["Food"])
         with patch.object(g, "urlopen", return_value=Page(b" " * (g.MAX_PUBLIC_HTML_BYTES + 1))):
@@ -244,7 +259,7 @@ class FailureDistinctionTests(unittest.TestCase):
                     return Response(payload={"inspectionResult": {"indexStatusResult": {"verdict": "FAIL", "coverageState": "Crawled - currently not indexed", "indexingState": "INDEXING_ALLOWED"}}})
                 return Response(429)
         with patch.object(g, "public_state", return_value={"status": "PUBLIC_HTML"}):
-            result = g.site_diagnostics(Denied(), name, site, g.base.date_windows(dt.date(2026, 10, 18)), {site: "siteRestrictedUser"})
+            result = g.site_diagnostics(Denied(), name, site, g.base.date_windows(dt.date(2026, 10, 18)), {PROPERTY: "siteRestrictedUser"})
         self.assertEqual(result["analytics"]["query_pages_28d"]["reason"], "SEARCH_ANALYTICS_HTTP_429")
         self.assertEqual(result["inspection"][0]["status"], "OBSERVED_SNAPSHOT")
         self.assertEqual(result["inspection"][0]["verdict"], "FAIL")

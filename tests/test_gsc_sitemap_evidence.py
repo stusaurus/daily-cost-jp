@@ -25,7 +25,7 @@ class SitemapEvidenceTests(unittest.TestCase):
         self.assertIsNone(result['get']['row']['lastDownloaded'])
         self.assertIsNone(result['get']['row']['errors'])
         self.assertEqual(len(session.urls), 2)
-        self.assertTrue(all(unquote(url).startswith(g.base.ROOT+'/sites/'+site+'/sitemaps') for url in session.urls))
+        self.assertTrue(all(unquote(url).startswith(g.base.ROOT+'/sites/sc-domain:choice-kurashi.com/sitemaps') for url in session.urls))
 
     def test_download_and_reported_errors_are_separate(self):
         site = g.base.SITES[0][1]

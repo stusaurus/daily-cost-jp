@@ -18,7 +18,9 @@ from zoneinfo import ZoneInfo
 from scripts import gsc_six_sites as base
 from scripts import gsc_category_query_delta as terms
 
-SITE = dict(base.SITES)["日用品"]
+# November 2026 release: both periods precede the move, so the data is at the
+# former address.
+SITE = dict(base.FORMER_SITES)["日用品"]
 PAGE = SITE + "categories/laundry/"
 MERGED_UTC = "2026-11-09T11:45:19Z"
 BEFORE = ("2026-11-03", "2026-11-08")

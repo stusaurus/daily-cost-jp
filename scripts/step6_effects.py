@@ -8,7 +8,8 @@ import json
 import re
 from pathlib import Path
 from urllib.parse import quote
-from gsc_readonly_pilot import SITE, API_ROOT, aggregate_response
+from gsc_readonly_pilot import SITE, FORMER_SITE, API_ROOT, aggregate_response
+from measurement_address import DAILY_MOVED_ON, gsc_property
 from step6_seo_content import REGISTRY, recipe
 
 
@@ -38,6 +39,14 @@ def windows(release, today, length):
     return {k:[d.isoformat() for d in v] for k,v in [('after',current),('before',prior)]}
 
 
+def address_for(bounds):
+    """One address for both windows; None when the site moved in between."""
+    days=[dt.date.fromisoformat(d) for pair in bounds.values() for d in pair]
+    if max(days)<DAILY_MOVED_ON:return FORMER_SITE
+    if min(days)>DAILY_MOVED_ON:return SITE
+    return None
+
+
 def collect(session, today):
     try:ledger=releases(Path('docs/step6-release-ledger.json').read_text())
     except (OSError,ValueError,TypeError):return {'status':'LEDGER_UNKNOWN','evaluation':'評価保留'}
@@ -52,13 +61,16 @@ def collect(session, today):
             bounds=windows(entry,today,length)
             comparison={'windows':bounds,'status':'WAIT_FOR_COMPLETE_WINDOW','before':None,'after':None,
                         'evaluation':'評価保留','causal_effect_verified':False}
-            if bounds:
+            site=address_for(bounds) if bounds else None
+            if bounds and site is None:
+                comparison['status']='SITE_MOVED_DURING_WINDOW'
+            elif bounds:
                 try:
                     for label,(start,end) in bounds.items():
-                        r=session.post(API_ROOT+'/sites/'+quote(SITE,safe='')+'/searchAnalytics/query',json={
+                        r=session.post(API_ROOT+'/sites/'+quote(gsc_property(site),safe='')+'/searchAnalytics/query',json={
                             'startDate':start,'endDate':end,'type':'web','dataState':'final',
                             'dimensionFilterGroups':[{'filters':[{'dimension':'page','operator':'equals',
-                                                                 'expression':SITE+entry['path'][1:]}]}]},timeout=45)
+                                                                 'expression':site+entry['path'][1:]}]}]},timeout=45)
                         if r.status_code!=200:raise ValueError('API unavailable')
                         comparison[label]=aggregate_response(r.json())['metrics']
                     if comparison['before'] is None or comparison['after'] is None:

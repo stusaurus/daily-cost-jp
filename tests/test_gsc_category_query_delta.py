@@ -41,7 +41,7 @@ class CategoryQueryTests(unittest.TestCase):
     def test_exact_pages_and_date_filters(self):
         session = Session()
         result = g.analyze(dt.date(2026, 10, 14), session,
-                           {g.SITE: "siteRestrictedUser"})
+                           {g.base.address.GSC_DOMAIN_PROPERTY: "siteRestrictedUser"})
         self.assertEqual(result["status"], "OBSERVED")
         self.assertEqual(len(session.calls), 4)
         self.assertEqual({p["path"] for p in result["pages"]}, set(g.PATHS))
@@ -64,7 +64,7 @@ class CategoryQueryTests(unittest.TestCase):
 
     def test_partial_api_failure_never_zero_fills(self):
         output = g.analyze(dt.date(2026, 10, 14), Session(fail=True),
-                           {g.SITE: "siteRestrictedUser"})
+                           {g.base.address.GSC_DOMAIN_PROPERTY: "siteRestrictedUser"})
         self.assertEqual(output["status"], "PARTIAL")
         self.assertEqual(output["pages"][0]["comparison"]["status"], "UNAVAILABLE")
         self.assertEqual(output["pages"][0]["comparison"]["rows"], [])
@@ -85,7 +85,7 @@ class CategoryQueryTests(unittest.TestCase):
 
     def test_escaped_markdown(self):
         result = g.analyze(dt.date(2026, 10, 14), Session(),
-                           {g.SITE: "siteFullUser"})
+                           {g.base.address.GSC_DOMAIN_PROPERTY: "siteFullUser"})
         result["pages"][0]["comparison"]["rows"][0]["query"] = "<tissue> | test"
         text = g.markdown(result)
         self.assertIn("&lt;tissue&gt;", text)

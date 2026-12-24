@@ -10,14 +10,16 @@ import json
 from pathlib import Path
 from urllib.parse import urlsplit
 
-SITE = "https://stusaurus.github.io/daily-cost-jp/"
+from measurement_address import site_url
+
+SITE = site_url("daily-cost-jp")
 CORE = ("/categories/tissue/", "/categories/laundry/", "/categories/toilet-paper/")
 SOURCE = "Search Console Search Analytics API"
 MAX_ROWS = 25000
 
 
 def path_from_url(url):
-    """Only accept exact HTTPS URL-prefix property; never another GitHub site."""
+    """Only accept exact HTTPS pages of this site; never another site on the host."""
     if not isinstance(url, str):
         return None
     try:

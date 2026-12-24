@@ -3,8 +3,9 @@
 
 - Reuses keyless GitHub -> Google Workload Identity Federation authentication.
 - Never writes to Search Console or the website, and never invents zero traffic.
-- Requires access to this *exact* URL-prefix property; no fallback to the user's
-  broader github.io Search Console property (which may include other sites).
+- Reads the choice-kurashi.com domain property, which also holds other sites, so
+  every query is limited to this site's pages. The former address is read
+  separately, for comparison only.
 - Pure report normalization and suggestion logic can be tested offline.
 """
 import datetime as dt
@@ -14,7 +15,10 @@ from pathlib import Path
 from urllib.parse import quote, urlsplit
 from zoneinfo import ZoneInfo
 
-SITE = "https://stusaurus.github.io/daily-cost-jp/"
+from measurement_address import FORMER_HOST, gsc_property, scoped, site_url
+
+SITE = site_url("daily-cost-jp")
+FORMER_SITE = site_url("daily-cost-jp", FORMER_HOST)
 PROPERTY_SCOPE = "https://www.googleapis.com/auth/webmasters.readonly"
 API_ROOT = "https://www.googleapis.com/webmasters/v3"
 MAX_ROWS = 25000
@@ -83,6 +87,12 @@ def aggregate_response(response):
         return {"status": "NO_ROWS", "metrics": None}
     if len(rows) != 1 or rows[0].get("keys"):
         raise ValueError("Expected one site-wide aggregate row")
+    row = rows[0]
+    if (isinstance(row, dict) and row.get("clicks") == 0 and row.get("impressions") == 0
+            and row.get("position") in (0, None)):
+        # A period with no exposure (e.g. the new address before the move) has
+        # no rank. It is not evidence about the site as a whole.
+        return {"status": "NO_ROWS", "metrics": None}
     return {"status": "OBSERVED", "metrics": metrics(rows[0])}
 
 
@@ -206,7 +216,7 @@ def markdown(report):
         "## 日用品サイト：Google検索流入の読み取り専用診断",
         "",
         "- 接続状態：**" + report["status"] + "**",
-        "- 対象Search Consoleプロパティ：" + SITE,
+        "- 対象：" + SITE + "（Search Consoleプロパティ " + gsc_property(SITE) + "）",
     ]
     if report["status"] == "NOT_CONNECTED":
         lines += [
@@ -231,6 +241,9 @@ def markdown(report):
         item = report["site_aggregates"][key]
         lines.append("")
         lines.append("- " + key + " サイト全体の検索実績：" +
+                     (str(item["metrics"]) if item["metrics"] else "未取得／表示なし（0とは断定不可）"))
+    for key, item in report.get("former_address", {}).get("site_aggregates", {}).items():
+        lines.append("- " + key + " 旧住所の検索実績（比較用）：" +
                      (str(item["metrics"]) if item["metrics"] else "未取得／表示なし（0とは断定不可）"))
     lines += ["", "※検索順位やクリック率だけで原因は断定しません。まず検索意図・見出し・導線を実画面検証します。",
               "※Googleのプライバシー処理・上位行制限により、全検索クエリを網羅する保証はありません。",
@@ -296,7 +309,7 @@ def fetch():
     try:
         authorized = access.json().get("siteEntry", [])
         if not any(
-            row.get("siteUrl") == SITE and row.get("permissionLevel") in
+            row.get("siteUrl") == gsc_property(SITE) and row.get("permissionLevel") in
             ("siteOwner", "siteFullUser", "siteRestrictedUser")
             for row in authorized):
             send_report(not_connected("PROPERTY_ACCESS_MISSING"))
@@ -305,10 +318,10 @@ def fetch():
         send_report(not_connected("SEARCH_CONSOLE_UNAVAILABLE"))
         return
 
-    def query(body):
-        url = API_ROOT + "/sites/" + quote(SITE, safe="") + "/searchAnalytics/query"
+    def query(body, site=SITE):
+        url = API_ROOT + "/sites/" + quote(gsc_property(site), safe="") + "/searchAnalytics/query"
         try:
-            response = session.post(url, json=body, timeout=45)
+            response = session.post(url, json=scoped(body, site), timeout=45)
         except Exception as error:
             raise ConnectionError("Search Console request failed") from error
         if response.status_code != 200:
@@ -342,6 +355,16 @@ def fetch():
                                   if isinstance(error, ValueError) else "SEARCH_CONSOLE_UNAVAILABLE"))
         return
     report = build_report(today, aggregate_data, page_data, query_data)
+    # Comparison only: a failure here never hides the current address's data.
+    former = {}
+    for label, (start, end) in periods_by_name.items():
+        try:
+            former[label] = aggregate_response(query(
+                {"startDate": start, "endDate": end, "type": "web", "dataState": "final"},
+                FORMER_SITE))
+        except (ValueError, ConnectionError):
+            former[label] = {"status": "UNAVAILABLE", "metrics": None}
+    report["former_address"] = {"site": FORMER_SITE, "site_aggregates": former}
     # GET only, using the existing readonly scope; no submissions.
     from step6_gsc_sitemaps import collect_sitemaps
     report['sitemaps'] = collect_sitemaps(session)

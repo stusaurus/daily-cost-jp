@@ -6,12 +6,13 @@ import unittest
 import sys
 
 SCRIPTS = pathlib.Path(__file__).resolve().parents[1] / "scripts"
+sys.path.insert(0, str(SCRIPTS))
 spec = importlib.util.spec_from_file_location("gsc_readonly_pilot", SCRIPTS / "gsc_readonly_pilot.py")
 pilot = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(pilot)
 
 TODAY = dt.date(2026, 10, 10)
-DOMAIN = "https://stusaurus.github.io/daily-cost-jp/"
+DOMAIN = "https://choice-kurashi.com/daily-cost-jp/"
 LAUNDRY = DOMAIN + "categories/laundry/"
 TISSUE = DOMAIN + "categories/tissue/"
 
@@ -38,12 +39,12 @@ class GscTests(unittest.TestCase):
     def test_exact_site_prefix_url_allowlist(self):
         self.assertEqual(pilot.normalize_path(LAUNDRY), "/categories/laundry/")
         self.assertEqual(pilot.normalize_path(LAUNDRY + "?q=test"), "/categories/laundry/")
-        self.assertIsNone(pilot.normalize_path("https://stusaurus.github.io/sotojitaku/"))
+        self.assertIsNone(pilot.normalize_path("https://choice-kurashi.com/sotojitaku/"))
         self.assertIsNone(pilot.normalize_path("https://evil.example/daily-cost-jp/"))
-        self.assertIsNone(pilot.normalize_path("http://stusaurus.github.io/daily-cost-jp/"))
-        self.assertIsNone(pilot.normalize_path("https://stusaurus.github.io.evil/daily-cost-jp/"))
-        self.assertIsNone(pilot.normalize_path("https://stusaurus.github.io:8888/daily-cost-jp/"))
-        self.assertIsNone(pilot.normalize_path("https://stusaurus.github.io/daily-cost-jp-evil/"))
+        self.assertIsNone(pilot.normalize_path("http://choice-kurashi.com/daily-cost-jp/"))
+        self.assertIsNone(pilot.normalize_path("https://choice-kurashi.com.evil/daily-cost-jp/"))
+        self.assertIsNone(pilot.normalize_path("https://choice-kurashi.com:8888/daily-cost-jp/"))
+        self.assertIsNone(pilot.normalize_path("https://choice-kurashi.com/daily-cost-jp-evil/"))
 
     def test_valid_GSC_metrics_and_invalid_data(self):
         self.assertEqual(pilot.metrics(row(LAUNDRY, 4, 200, 8.7))["impressions"], 200)
@@ -65,7 +66,7 @@ class GscTests(unittest.TestCase):
 
     def test_only_selected_site_pages_are_saved(self):
         report = pilot.page_response({"rows": [row(LAUNDRY, 4, 200),
-            row("https://stusaurus.github.io/sotojitaku/", 2, 100)]})
+            row("https://choice-kurashi.com/sotojitaku/", 2, 100)]})
         self.assertEqual(set(report["pages"]), {"/categories/laundry/"})
         self.assertEqual(report["discarded_out_of_scope"], 1)
         self.assertEqual(report["status"], "OBSERVED_TOP_ROWS")

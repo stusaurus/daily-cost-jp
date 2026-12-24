@@ -30,7 +30,7 @@ class InspectionTests(unittest.TestCase):
         self.assertEqual(len(s.calls), 3)
         for i, call in enumerate(s.calls):
             self.assertEqual(call[0], API)
-            self.assertEqual(call[1], {"inspectionUrl": URLS[i], "siteUrl": SITE})
+            self.assertEqual(call[1], {"inspectionUrl": URLS[i], "siteUrl": "sc-domain:choice-kurashi.com"})
             self.assertEqual(call[2], 35)
         self.assertEqual([r["status"] for r in report["urls"]],
                          ["API_HTTP_403", "API_HTTP_429", "API_HTTP_503"])
