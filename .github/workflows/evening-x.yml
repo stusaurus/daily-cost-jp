@@ -1,10 +1,10 @@
 name: Publish evening X spotlight
 
+# Manual only since 2026-12-25. The 19:30 JST schedule started 5-10 hours late
+# every night, so 50 of its 53 runs since November 1 failed or were skipped.
+# The morning post (deploy-pages.yml) and the 19:00 price refresh are unchanged.
 on:
   workflow_dispatch:
-  schedule:
-    # 19:30 JST = 10:30 UTC
-    - cron: "30 10 * * *"
 
 permissions:
   contents: read
