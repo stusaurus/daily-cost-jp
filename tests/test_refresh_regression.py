@@ -188,8 +188,10 @@ class RefreshRegressionTests(unittest.TestCase):
         self.assertEqual(len(pipeline.STEPS),len(set(pipeline.STEPS)))
         self.assertTrue(all((root/'scripts'/f'{name}.py').is_file() for name in pipeline.STEPS))
         self.assertFalse(any(name.startswith('post_buffer') for name in pipeline.STEPS))
-        for name,cron in [('deploy-pages.yml','0 21 * * *'),('refresh-before-evening-x.yml','0 10 * * *'),('evening-x.yml','30 10 * * *')]:
+        for name,cron in [('deploy-pages.yml','0 21 * * *'),('refresh-before-evening-x.yml','0 10 * * *')]:
             self.assertIn(f'cron: "{cron}"',(root/'.github/workflows'/name).read_text())
+        # The evening post is manual only: its schedule ran hours late every night.
+        self.assertNotIn('schedule:\n',(root/'.github/workflows/evening-x.yml').read_text())
         self.assertIn('deploy-pages.yml -f post_to_x=false',(root/'.github/workflows/refresh-before-evening-x.yml').read_text())
 
     def test_x_waits_for_evening_catalog_instead_of_reusing_morning(self):
