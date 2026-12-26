@@ -5,7 +5,7 @@ import shutil
 import re
 import json
 import math
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from html import escape
 from pathlib import Path
 
@@ -22,7 +22,7 @@ PAGE = r'''<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>洗濯洗剤は何セット買う？1回費用・必要購入量・支払総額を比較 | 日用品コスパ比較</title>
-<meta name="description" content="洗剤A・Bの使用量と月の洗濯回数から、1〜12か月分の必要セット数、購入支払額、使い残しを計算。1回単価が安くても買いすぎになるかを比較します。">
+<meta name="description" content="月20回の洗濯なら、3か月分は1回10gの濃いタイプで600g、約31gのタイプで約1.9kg。使用量と月の洗濯回数から、1〜12か月分の必要セット数、購入支払額、使い残しを計算。1回単価が安くても買いすぎになるかを比較します。">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://choice-kurashi.com/daily-cost-jp/tools/laundry-cost-per-wash/">
 <style>
@@ -50,9 +50,8 @@ section{margin-bottom:28px}
 h2{font-size:clamp(21px,3vw,27px);line-height:1.35;margin:0 0 12px}
 h3{font-size:18px;margin:0 0 12px}
 p{margin:8px 0 12px}
-.intro-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.intro-grid p{background:#fff;padding:14px;border:1px solid var(--line);border-radius:12px;margin:0;font-size:13px}
-.intro-grid b{display:block;color:#89271f;margin-bottom:3px}
+.answer .need{width:100%;border-collapse:collapse;margin:14px 0}.need caption{text-align:left;font-size:13px;color:var(--muted);padding-bottom:6px}.need th,.need td{border-bottom:1px solid var(--line);padding:10px 6px;text-align:left}.need thead th{font-size:13px;color:var(--muted)}.need td{font-weight:800;font-size:18px;color:#84251e}
+.wash-offers{list-style:none;margin:14px 0;padding:0;display:grid;gap:10px}.wash-offers li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:14px}.wash-offers b{display:block;overflow-wrap:anywhere}.wash-offers .per{font-size:22px;font-weight:800;color:#84251e;white-space:nowrap}.wash-offers small{color:var(--muted)}.wash-offers a{grid-column:1/-1;display:block;text-align:center;background:var(--accent);color:#fff;border-radius:10px;padding:12px;font-weight:800;text-decoration:none}.pr{font-size:11px;border:1px solid currentColor;border-radius:4px;padding:1px 6px;margin-right:8px;vertical-align:middle}
 .editor-note{font-size:13px;color:var(--muted)}
 .calc-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 .secondary{border:1px solid #c6b8ae;border-radius:9px;background:#fff;padding:8px 14px;color:#6b2c21;cursor:pointer;font-size:14px;font-weight:700}
@@ -90,7 +89,7 @@ p{margin:8px 0 12px}
 .steps li{margin-bottom:8px}
 footer{padding:28px 0;background:#2b2928;color:#e9e4e1;font-size:13px}
 footer a{color:#fff}
-@media(max-width:660px){.site-nav .wrap{align-items:flex-start;flex-direction:column;padding:12px 0}.hero{padding:30px 0}.panel{padding:17px}.offer-grid,.intro-grid,.result-grid,.pick-grid{grid-template-columns:1fr}.offer{padding:14px}.calc-actions{display:block}.calc-actions .field{max-width:none;margin-bottom:12px}.primary{width:100%}}
+@media(max-width:660px){.site-nav .wrap{align-items:flex-start;flex-direction:column;padding:12px 0}.hero{padding:30px 0}.panel{padding:17px}.offer-grid,.result-grid,.pick-grid{grid-template-columns:1fr}.offer{padding:14px}.calc-actions{display:block}.calc-actions .field{max-width:none;margin-bottom:12px}.primary{width:100%}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 <script src="/daily-cost-jp/assets/laundry-per-wash.js" defer></script>
@@ -105,11 +104,17 @@ footer a{color:#fff}
 <p>「単価は安いのに、まとめ買いで支払いが高い」。そんな買いすぎを防ぐため、<strong>洗濯回数から必要なセット数・支払額・余り</strong>まで計算します。洗剤A・Bをあなたの条件で比較できます。</p>
 </div></div>
 <main id="main" class="wrap">
-<section class="intro-grid" aria-label="このページで分かること">
-<p><b>01｜1回の費用</b>濃縮度による使用量の違いを反映</p>
-<p><b>02｜実際に買うセット数</b>1〜12か月分の使用量から算出</p>
-<p><b>03｜買いすぎの防止</b>見積支払額と使い残しを表示</p>
+<section class="panel answer" aria-labelledby="answer-title">
+<div class="eyebrow">先に答え</div>
+<h2 id="answer-title">月20回洗うなら、3か月分は濃いタイプで600g</h2>
+<p>水30Lで1回に使う量は、<strong>アタックZEROとNANOX oneが10g</strong>、<strong>アタック抗菌EXが30mL（約31g）</strong>です。同じ回数を洗うのに、買う量は約3倍ちがいます。</p>
+<table class="need"><caption>3か月分に必要な量（水30Lで洗う場合）</caption><thead><tr><th scope="col">月の洗濯</th><th scope="col">10gのタイプ</th><th scope="col">約31gのタイプ</th></tr></thead>
+<tbody><tr><th scope="row">10回</th><td>300g</td><td>約0.9kg</td></tr><tr><th scope="row">20回</th><td>600g</td><td>約1.9kg</td></tr><tr><th scope="row">30回</th><td>900g</td><td>約2.8kg</td></tr></tbody></table>
+<p>値段も「100gあたり」だけでは決まりません。10gのタイプは、<strong>100gあたりの値段が3倍までなら、1回分は同じか安くなります</strong>。</p>
+<p class="editor-note">使用量は<a href="https://www.kao-kirei.com/ja/item/khg/attack/4901301417886/" rel="noopener">花王（アタックZERO）</a>、<a href="https://www.lion.co.jp/ja/products/295" rel="noopener">ライオン（NANOX one）</a>、<a href="https://www.kao.com/jp/qa/detail/34112/" rel="noopener">花王（アタック抗菌EX）</a>の案内による目安です（2026年12月26日確認）。抗菌EXの約31gは、花王の旧表示「25g（24mL）」の比率で重さに直した値です。水量や洗濯機、製品の時期で変わるため、手元の表示を優先してください。</p>
+<p><a href="#calc-title">自分の洗濯回数と値段で計算する ↓</a></p>
 </section>
+<!-- wash cost offers -->
 <!-- verified laundry presets -->
 <section class="panel" aria-labelledby="calc-title">
 <div class="calc-head"><div><div class="eyebrow">自分の条件で比べる</div><h2 id="calc-title">洗剤A・洗剤Bを比較</h2></div><button id="wash-sample" type="button" class="secondary">架空の入力例を試す</button></div>
@@ -173,32 +178,95 @@ footer a{color:#fff}
 '''
 
 
+def fresh_laundry_items(site: Path):
+    """Return (updated_at, quality-checked items), or None when missing or stale."""
+    # Import only during a build; PAGE-only browser tests do not need catalog dependencies.
+    import sys
+    script_dir = str(Path(__file__).resolve().parent)
+    if script_dir not in sys.path:
+        sys.path.insert(0, script_dir)
+    from product_quality import filter_items
+    source = site / "data.json"
+    if not source.is_file():
+        return None
+    try:
+        catalog = json.loads(source.read_text(encoding="utf-8"))
+        stamp = datetime.fromisoformat(catalog["updated_at"])
+        if stamp.tzinfo is None:
+            return None
+        age = (datetime.now(timezone.utc) - stamp.astimezone(timezone.utc)).total_seconds()
+        if age < -3600 or age > 172800:
+            return None
+        items = filter_items("laundry", catalog["categories"]["laundry"]["items"])
+    except (KeyError, ValueError, TypeError, OSError, json.JSONDecodeError):
+        return None
+    return stamp, items
+
+
+# Grams per wash at 30 L of water, only where the maker publishes the figure.
+# Kao states 30 mL for 抗菌EX; its earlier label gave 25 g = 24 mL, hence 31.25 g.
+DOSES = (
+    ("アタックZERO", r"アタック\s*(?:zero|ゼロ)", 10.0, "10g"),
+    ("NANOX one", r"(?:nanox|ナノックス)\s*(?:one|ワン)", 10.0, "10g"),
+    ("アタック抗菌EX", r"アタック\s*抗菌\s*ex", 31.25, "30mL（約31g）"),
+)
+# Variants whose published dose differs, or is not stated per 30 L.
+OTHER_DOSE = re.compile(r"自動投入|ドラム|ラク干し|粉末|業務用|ボール|スティック", re.I)
+
+
+def wash_cost_offers(site: Path) -> str:
+    """List checked offers by cost per wash; never guess the dose of other brands."""
+    catalog = fresh_laundry_items(site)
+    if catalog is None:
+        return ""
+    stamp, items = catalog
+    from product_quality import normalize, parsed_quantity
+    from product_display import clean_display_name
+
+    rows = {}
+    for item in items:
+        name = normalize(item["name"])
+        lines = [line for line in DOSES if re.search(line[1], name, re.I)]
+        quantity = parsed_quantity("laundry", item["name"])
+        if len(lines) != 1 or OTHER_DOSE.search(name) or not quantity or quantity["metric"] != "100g":
+            continue
+        grams, price = quantity["quantity"] * 100, float(item["price"])
+        _, _, dose, label = lines[0]
+        rows.setdefault(item["url"], (price * dose / grams, price, grams, grams / dose, label, item))
+    chosen = sorted(rows.values(), key=lambda row: (row[0], row[1]))[:4]
+    if not chosen:
+        return ""
+    cards = "".join(
+        f'<li><div><b>{escape(re.sub(r"[\s/]*[0-9]{13}[\s/]*$", "", clean_display_name(item["name"])))}</b>'
+        f'<small>1回{label}・約{washes:,.0f}回分・{grams:,.0f}g・{price:,.0f}円（送料込み表示）</small></div>'
+        f'<div class="per">約{cost:.1f}円<small>／1回</small></div>'
+        f'<a data-conversion-source="product_guide" href="{escape(item["url"], quote=True)}" '
+        f'target="_blank" rel="nofollow sponsored noopener">楽天で価格と在庫を見る</a></li>'
+        for cost, price, grams, washes, label, item in chosen)
+    updated = stamp.astimezone(timezone(timedelta(hours=9))).strftime("%Y年%m月%d日 %H:%M")
+    return (
+        '<section class="panel" id="wash-cost-offers" aria-labelledby="wash-offers-title">'
+        '<h2 id="wash-offers-title"><span class="pr">PR</span>1回あたりの安い順</h2>'
+        '<p>メーカーの使用量を確認できた銘柄だけを、水30Lで洗う場合の1回分の値段で並べています。</p>'
+        f'<ul class="wash-offers">{cards}</ul>'
+        f'<p class="editor-note">価格の取得：{updated}。楽天市場で確認できた候補だけで、市場全体の最安ではありません。'
+        '安くても、支払額と使い切れる量を先に確かめてください。洗浄力や香りは比べていません。'
+        '楽天アフィリエイト広告を利用しています。</p>'
+        '<p><a href="/daily-cost-jp/categories/laundry/">ほかの洗濯洗剤も見る →</a></p></section>'
+    )
+
+
 def verified_picks(site: Path) -> str:
     """Only copy price and base quantity from published, revalidated offers.
 
     Dosage is never inferred from density, brand or package title.
     When the catalog is missing/stale/unsafe, the calculator stays manual.
     """
-    # Import only during a build; PAGE-only browser tests do not need catalog dependencies.
-    import sys
-    script_dir = str(Path(__file__).resolve().parent)
-    if script_dir not in sys.path:
-        sys.path.insert(0, script_dir)
-    from product_quality import filter_items, parsed_quantity
-    source = site / "data.json"
-    if not source.is_file():
+    catalog = fresh_laundry_items(site)
+    if catalog is None:
         return ""
-    try:
-        catalog = json.loads(source.read_text(encoding="utf-8"))
-        stamp = datetime.fromisoformat(catalog["updated_at"])
-        if stamp.tzinfo is None:
-            return ""
-        age = (datetime.now(timezone.utc) - stamp.astimezone(timezone.utc)).total_seconds()
-        if age < -3600 or age > 172800:
-            return ""
-        items = filter_items("laundry", catalog["categories"]["laundry"]["items"])
-    except (KeyError, ValueError, TypeError, OSError, json.JSONDecodeError):
-        return ""
+    stamp, items = catalog
+    from product_quality import parsed_quantity
 
     candidates = []
     seen = set()
@@ -260,7 +328,8 @@ def build(site: Path = SITE) -> None:
         raise RuntimeError("laundry category missing; do not publish orphan page")
     page = site / DEST / "index.html"
     page.parent.mkdir(parents=True, exist_ok=True)
-    page.write_text(PAGE.replace("<!-- verified laundry presets -->", verified_picks(site)), encoding="utf-8")
+    page.write_text(PAGE.replace("<!-- wash cost offers -->", wash_cost_offers(site))
+                    .replace("<!-- verified laundry presets -->", verified_picks(site)), encoding="utf-8")
     script = Path(__file__).resolve().parent / "assets/laundry-per-wash.js"
     assets = site / "assets"
     assets.mkdir(parents=True, exist_ok=True)

@@ -89,6 +89,34 @@ class QuestionFirstPageTests(unittest.TestCase):
             stale = (site / "tools/laundry-cost-per-wash/index.html").read_text(encoding="utf-8")
             self.assertNotIn('id="wash-verified-picks"', stale)
 
+    def test_answer_and_cost_per_wash_offers_use_only_published_doses(self):
+        def item(name, price, grams, key):
+            return {"name": name, "metric": "100g", "price": price, "unit_price": price / grams * 100,
+                    "postage": "送料込み", "confidence": .99, "url": f"https://item.rakuten.co.jp/s/{key}/"}
+        items = [
+            item("アタックZERO 洗濯洗剤 詰め替え 2000g", 3000, 2000, "zero"),
+            item("アタック抗菌EX 部屋干し用 洗濯洗剤 詰め替え 2000g", 1280, 2000, "ex"),
+            item("アタックZERO 自動投入専用 洗濯洗剤 詰め替え 2000g", 2900, 2000, "auto"),
+            item("さらさ 洗濯洗剤 液体 詰め替え 2000g", 1900, 2000, "other"),
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            site, _ = self._site(tmp)
+            (site / "data.json").write_text(json.dumps({
+                "updated_at": datetime.now(timezone.utc).isoformat(),
+                "categories": {"laundry": {"items": items}}}, ensure_ascii=False), encoding="utf-8")
+            build(site)
+            page = BeautifulSoup((site / "tools/laundry-cost-per-wash/index.html")
+                                 .read_text(encoding="utf-8"), "html.parser")
+        self.assertIn("600g", page.select_one("#answer-title").get_text())
+        rows = page.select(".wash-offers li")
+        self.assertEqual([r.a["href"].split("/")[-2] for r in rows], ["zero", "ex"])
+        self.assertIn("約15.0円", rows[0].get_text())
+        self.assertIn("約20.0円", rows[1].get_text())
+        self.assertIn("PR", page.select_one("#wash-offers-title").get_text())
+        for row in rows:
+            self.assertEqual(row.a["data-conversion-source"], "product_guide")
+            self.assertIn("sponsored", row.a["rel"])
+
     def test_generator_is_idempotent(self):
         with tempfile.TemporaryDirectory() as tmp:
             site, category = self._site(tmp)
