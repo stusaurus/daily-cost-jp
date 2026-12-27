@@ -55,6 +55,16 @@ class SummaryTests(unittest.TestCase):
   self.assertIn('¥2,076',notes[0]);self.assertIn('¥3,120',notes[1])
   self.assertEqual([r['data-decision-target'] for r in doc.select('tbody tr')],[cid+'-rank-1',cid+'-rank-2',cid+'-rank-3',cid+'-rank-4'])
 
+  from buying_decision_summary import toilet_paper_answer
+  raw=''.join(cards);category={'items':items}
+  answer=toilet_paper_answer(raw,category,render(raw,category,cid));page=BeautifulSoup(answer,'html.parser')
+  self.assertEqual([h.get_text() for h in page.select('h3')],['ダブル','シングル'])
+  self.assertEqual([a['href'] for a in page.select('li a')],[items[1]['url'],items[3]['url']])
+  self.assertIn('48ロール',page.get_text());self.assertIn('約120ロール分',page.get_text());self.assertNotIn('約96ロール分',page.get_text())
+  self.assertTrue(all(a['rel']==['nofollow','sponsored','noopener'] for a in page.select('li a')))
+  self.assertIn('PR',page.get_text())
+  self.assertEqual(toilet_paper_answer(raw,category,''),'')
+
  def test_tradeoff_preserves_quantity_and_links_and_rejects_unknown_shipping(self):
   def card(i,p,u):return f'<article class="product-card" id="laundry-rank-{i}"><span class="lab-price-value">¥{u}</span><span class="lab-price-unit">／100g</span><p class="purchase-summary">{i}袋</p><a class="buy-button" href="https://example.com/{i}" data-shipping-price="{p}"></a></article>'
   raw=card(1,500,50)+card(2,1000,25)+card(3,1,1)
