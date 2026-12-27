@@ -10,7 +10,7 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from bs4 import BeautifulSoup
 from payment_insights import payment_insight
-from comparison_units import comparison_unit, quantity_label
+from comparison_units import comparison_unit, quantity_label, toilet_ply_length
 from product_display import clean_display_name
 from step4_recommendations import select_category
 
@@ -112,6 +112,58 @@ def render(markup, category, cid):
         '<p>'+scope+'、1セット購入時の金額と単価の2通りで比較。必要な量と保管場所も確認してください。</p><table><thead><tr><th>選ぶ基準</th><th>商品・販売数量・送料込価格</th><th>単価・商品詳細</th></tr></thead><tbody>'+''.join(rows)+'</tbody></table>'+''.join(insights)+
         '<p>同じ商品が両方に入る場合があります。異なる銘柄・数量の価格差は、同一商品の値引き額ではありません。重ね数・比較単位が違う商品同士は順位付けしません。</p>'+extra+'</section>')
 
+ANSWER_CSS='''.paper-answer{margin:16px 0;padding:18px;border:1px solid #cfc7b9;border-radius:14px;background:#fff}.paper-answer h2{font-size:21px;line-height:1.5;margin:4px 0 8px}.paper-answer p{font-size:14px;line-height:1.7;margin:0}.paper-answer ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;list-style:none;margin:14px 0;padding:0}.paper-answer li{min-width:0;display:flex;flex-direction:column;gap:8px;padding:16px;border:1px solid #ddd;border-radius:12px;overflow-wrap:anywhere}.paper-answer h3{font-size:16px;margin:0}.paper-answer strong{font-size:26px}.paper-answer li a{margin-top:auto;display:flex;align-items:center;justify-content:center;min-height:48px;padding:8px 14px;border-radius:8px;background:#743425;color:#fff;font-weight:bold;text-decoration:none}.paper-answer li a:focus-visible{outline:3px solid #166f81;outline-offset:3px}.paper-answer .paper-note{font-size:12px;color:#5f5650}'''
+
+
+def toilet_paper_answer(markup, category, decisions):
+    """Answer first: the cheapest length of each ply, taken from the verified rows only."""
+    doc = BeautifulSoup(markup, 'html.parser')
+    offers = {}
+    for row in [*category.get('items', []), *category.get('purpose_candidates', []), category.get('small_pack_offer')]:
+        if isinstance(row, dict) and row.get('url'):
+            offers.setdefault((row['url'], str(row.get('price'))), row)
+    e = html.escape
+    cards = []
+    lows = []
+    for row in BeautifulSoup(decisions, 'html.parser').select('tbody tr'):
+        if not row.th.get_text().endswith('単価を抑える'):
+            continue
+        card = doc.find(id=row['data-decision-target'])
+        link = card.select_one('a.buy-button') if card else None
+        offer = next((o for (url, _), o in offers.items() if link and url == link.get('href')
+                      and Decimal(str(o['price'])) == Decimal(link.get('data-shipping-price', '-1'))), None)
+        spec = toilet_ply_length(offer) if offer else None
+        normalized = comparison_unit('toilet-paper', offer) if offer else None
+        if not spec or not normalized:
+            continue
+        ply, length = spec
+        rolls = round(float(offer['price']) / float(offer['unit_price']))
+        base = 60 if ply == 'シングル' else 30
+        name = clean_display_name(str(offer.get('name', '')))
+        same_length = '' if length == base else f'<br>{base}m巻きなら約{length * rolls / base:,.0f}ロール分の長さ'
+        lows.append((ply, normalized[1]))
+        cards.append(
+            f'<li><h3>{ply}</h3><p><strong>¥{normalized[1]:,.1f}</strong> / 10m</p>'
+            f'<p>{length:g}m×{rolls}ロールで¥{float(offer["price"]):,.0f}（送料込み）{same_length}</p>'
+            f'<p class="paper-note">{e(name[:60])}</p>'
+            f'<a href="{e(offer["url"], quote=True)}" target="_blank" rel="nofollow sponsored noopener" '
+            f'data-conversion-source="product_guide" data-category-id="toilet-paper" '
+            f'data-id="{e(link.get("data-id", ""), quote=True)}" data-product-name="{e(name, quote=True)}" '
+            f'data-shipping-price="{e(link["data-shipping-price"], quote=True)}">楽天で価格と在庫を見る</a></li>')
+    if not cards:
+        return ''
+    heading = '、'.join(f'{ply}は10m¥{value:,.1f}' for ply, value in lows)
+    return ('<section id="paper-answer" class="paper-answer" aria-labelledby="paper-answer-title">'
+            '<p>PR・先に答え</p>'
+            f'<h2 id="paper-answer-title">いま安いのは、{heading}から</h2>'
+            '<p>1ロールの長さが違うので、値段は「10mあたり」で比べるのが確実です。ロール数だけでは比べられません。</p>'
+            f'<ul>{"".join(cards)}</ul>'
+            '<p class="paper-note">掲載中の、長さ・重ね数・送料込みを確認できた商品だけの比較です。'
+            'シングルとダブルは同じ長さでも紙の量が違うため、分けて見てください。'
+            '長巻きや芯なしは、お使いのホルダーに入るか先に確かめてください。肌ざわりは比べていません。'
+            '価格・在庫・地域別の送料は楽天で確認してください。楽天アフィリエイト広告を利用しています。</p></section>')
+
+
 def build(site=Path('site')):
     catalog=json.loads((site/'data.json').read_text())
     for cid in ('laundry','tissue','toilet-paper'):
@@ -137,7 +189,8 @@ def build(site=Path('site')):
                     nav = matches[0]
                     prefix = nav.group() + '\n'
                     raw = raw[:nav.start()] + raw[nav.end():]
-            raw=raw[:position]+prefix+block+raw[position:]
-            raw=raw.replace('</head>','<style id="buying-decisions-css">'+CSS+'</style></head>',1)
+            answer = toilet_paper_answer(raw, catalog['categories'].get(cid, {}), block) if cid == 'toilet-paper' else ''
+            raw=raw[:position]+prefix+answer+block+raw[position:]
+            raw=raw.replace('</head>','<style id="buying-decisions-css">'+CSS+(ANSWER_CSS if answer else '')+'</style></head>',1)
             path.write_text(raw)
 if __name__=='__main__':build()
