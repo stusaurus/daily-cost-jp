@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-31T02:34:17.173290+00:00",
+  "updatedAt": "2027-01-01T02:41:17.080920+00:00",
   "status": "partial",
   "seedCount": 18,
   "verifiedCount": 15,
@@ -34,7 +34,7 @@
       "itemUrl": "https://item.rakuten.co.jp/aquabeach/bsj201arsca/",
       "affiliateUrl": "https://hb.afl.rakuten.co.jp/hgc/g00sag4o.7cx6mea6.g00sag4o.7cx6n2d4/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Faquabeach%2Fbsj201arsca%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Faquabeach%2Fi%2F10004266%2F&rafcid=wsc_i_is_3fdd6218-dff7-43fd-8f3a-b4d75c514e43",
       "image": "https://thumbnail.image.rakuten.co.jp/@0_mall/aquabeach/cabinet/04770684/05608218/bsj201arsca-01.jpg?_ex=128x128",
-      "verifiedAt": "2026-12-31T02:34:17.173290+00:00",
+      "verifiedAt": "2027-01-01T02:41:17.080920+00:00",
       "specVerifiedAt": "2026-10-05",
       "audit": {
         "status": "verified_live",
@@ -46,7 +46,7 @@
     },
     {
       "productId": "daiwa-cool-line-alpha-s1000x-ls",
-      "name": "【1/1-3フラッシュcp最大3000円off】 ダイワ(Daiwa) クールラインα ライトソルト S 1000X LS 10L マゼンタ 03301071",
+      "name": "ダイワ(Daiwa) クールラインα ライトソルト S 1000X LS 10L グリーン 03301070",
       "brand": "DAIWA",
       "categoryId": "cooler",
       "methodIds": [
@@ -68,12 +68,12 @@
       ],
       "recommendationRole": "beginner_default",
       "score": 93,
-      "price": 12230,
-      "itemCode": "naturum:18575333",
-      "itemUrl": "https://item.rakuten.co.jp/naturum/3336011/",
-      "affiliateUrl": "https://hb.afl.rakuten.co.jp/hgc/g00pn5fo.7cx6m0ea.g00pn5fo.7cx6n596/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fnaturum%2F3336011%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fnaturum%2Fi%2F18575333%2F&rafcid=wsc_i_is_3fdd6218-dff7-43fd-8f3a-b4d75c514e43",
-      "image": "https://thumbnail.image.rakuten.co.jp/@0_mall/naturum/cabinet/goods/033360/11_1.jpg?_ex=128x128",
-      "verifiedAt": "2026-12-31T02:34:17.173290+00:00",
+      "price": 12154,
+      "itemCode": "naturum-fishing:10853237",
+      "itemUrl": "https://item.rakuten.co.jp/naturum-fishing/3336010/",
+      "affiliateUrl": "https://hb.afl.rakuten.co.jp/hgc/g00tabxo.7cx6m40e.g00tabxo.7cx6n73b/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fnaturum-fishing%2F3336010%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fnaturum-fishing%2Fi%2F10853237%2F&rafcid=wsc_i_is_3fdd6218-dff7-43fd-8f3a-b4d75c514e43",
+      "image": "https://thumbnail.image.rakuten.co.jp/@0_mall/naturum-fishing/cabinet/goods/033360/10_1.jpg?_ex=128x128",
+      "verifiedAt": "2027-01-01T02:41:17.080920+00:00",
       "specVerifiedAt": "2026-10-05",
       "audit": {
         "status": "verified_live",
@@ -112,7 +112,7 @@
       "itemUrl": "https://item.rakuten.co.jp/fto-r/4960652728225/",
       "affiliateUrl": "https://hb.afl.rakuten.co.jp/hgc/g00snbso.7cx6m99d.g00snbso.7cx6nfcc/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Ffto-r%2F4960652728225%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Ffto-r%2Fi%2F10180524%2F&rafcid=wsc_i_is_3fdd6218-dff7-43fd-8f3a-b4d75c514e43",
       "image": "https://thumbnail.image.rakuten.co.jp/@0_mall/fto-r/cabinet/image389/4960652728225_1.jpg?_ex=128x128",
-      "verifiedAt": "2026-12-31T02:34:17.173290+00:00",
+      "verifiedAt": "2027-01-01T02:41:17.080920+00:00",
       "specVerifiedAt": "2026-10-05",
       "audit": {
         "status": "verified_live",
@@ -152,7 +152,7 @@
       "itemUrl": "https://item.rakuten.co.jp/fto-r/4960652332378/",
       "affiliateUrl": "https://hb.afl.rakuten.co.jp/hgc/g00snbso.7cx6m99d.g00snbso.7cx6nfcc/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Ffto-r%2F4960652332378%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Ffto-r%2Fi%2F10087409%2F&rafcid=wsc_i_is_3fdd6218-dff7-43fd-8f3a-b4d75c514e43",
       "image": "https://thumbnail.image.rakuten.co.jp/@0_mall/fto-r/cabinet/image182/4960652332378_1.jpg?_ex=128x128",
-      "verifiedAt": "2026-12-31T02:34:17.173290+00:00",
+      "verifiedAt": "2027-01-01T02:41:17.080920+00:00",
       "specVerifiedAt": "2026-10-05",
       "audit": {
         "status": "verified_live",
@@ -192,7 +192,7 @@
       "itemUrl": "https://item.rakuten.co.jp/fishing-you/4550133153884-a/",
       "affiliateUrl": "https://hb.afl.rakuten.co.jp/hgc/g00py79o.7cx6me43.g00py79o.7cx6n88f/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Ffishing-you%2F4550133153884-a%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Ffishing-you%2Fi%2F10158387%2F&rafcid=wsc_i_is_3fdd6218-dff7-43fd-8f3a-b4d75c514e43",
       "image": "https://thumbnail.image.rakuten.co.jp/@0_mall/fishing-you/cabinet/item479/4550133153884-a_1.jpg?_ex=128x128",
-      "verifiedAt": "2026-12-31T02:34:17.173290+00:00",
+      "verifiedAt": "2027-01-01T02:41:17.080920+00:00",
       "specVerifiedAt": "2026-10-05",
       "audit": {
         "status": "verified_live",
@@ -231,7 +231,7 @@
       "itemUrl": "https://item.rakuten.co.jp/jism/4550133705724-36-52525-n/",
       "affiliateUrl": "https://hb.afl.rakuten.co.jp/hgc/g00pukwo.7cx6me71.g00pukwo.7cx6n06c/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fjism%2F4550133705724-36-52525-n%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fjism%2Fi%2F14887701%2F&rafcid=wsc_i_is_3fdd6218-dff7-43fd-8f3a-b4d75c514e43",
       "image": "https://thumbnail.image.rakuten.co.jp/@0_mall/jism/cabinet/0106/4550133705724.jpg?_ex=128x128",
-      "verifiedAt": "2026-12-31T02:34:17.173290+00:00",
+      "verifiedAt": "2027-01-01T02:41:17.080920+00:00",
       "specVerifiedAt": "2026-10-05",
       "audit": {
         "status": "verified_live",
@@ -270,7 +270,7 @@
       "itemUrl": "https://item.rakuten.co.jp/fto-r/4550133060595/",
       "affiliateUrl": "https://hb.afl.rakuten.co.jp/hgc/g00snbso.7cx6m99d.g00snbso.7cx6nfcc/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Ffto-r%2F4550133060595%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Ffto-r%2Fi%2F10091990%2F&rafcid=wsc_i_is_3fdd6218-dff7-43fd-8f3a-b4d75c514e43",
       "image": "https://thumbnail.image.rakuten.co.jp/@0_mall/fto-r/cabinet/image192/4550133060595_1.jpg?_ex=128x128",
-      "verifiedAt": "2026-12-31T02:34:17.173290+00:00",
+      "verifiedAt": "2027-01-01T02:41:17.080920+00:00",
       "specVerifiedAt": "2026-10-05",
       "audit": {
         "status": "verified_live",
@@ -309,7 +309,7 @@
       "itemUrl": "https://item.rakuten.co.jp/aquabeach/ha178/",
       "affiliateUrl": "https://hb.afl.rakuten.co.jp/hgc/g00sag4o.7cx6mea6.g00sag4o.7cx6n2d4/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Faquabeach%2Fha178%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Faquabeach%2Fi%2F10005752%2F&rafcid=wsc_i_is_3fdd6218-dff7-43fd-8f3a-b4d75c514e43",
       "image": "https://thumbnail.image.rakuten.co.jp/@0_mall/aquabeach/cabinet/04770698/05542451/ha178-01.jpg?_ex=128x128",
-      "verifiedAt": "2026-12-31T02:34:17.173290+00:00",
+      "verifiedAt": "2027-01-01T02:41:17.080920+00:00",
       "specVerifiedAt": "2026-10-05",
       "audit": {
         "status": "verified_live",
@@ -348,7 +348,7 @@
       "itemUrl": "https://item.rakuten.co.jp/bike-man/hyb-hs471-ss/",
       "affiliateUrl": "https://hb.afl.rakuten.co.jp/hgc/g00qlmgo.7cx6mc34.g00qlmgo.7cx6n2c2/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fbike-man%2Fhyb-hs471-ss%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fbike-man%2Fi%2F11785334%2F&rafcid=wsc_i_is_3fdd6218-dff7-43fd-8f3a-b4d75c514e43",
       "image": "https://thumbnail.image.rakuten.co.jp/@0_mall/bike-man/cabinet/hayabusa/hyb-hs471-ss.jpg?_ex=128x128",
-      "verifiedAt": "2026-12-31T02:34:17.173290+00:00",
+      "verifiedAt": "2027-01-01T02:41:17.080920+00:00",
       "specVerifiedAt": "2026-10-05",
       "audit": {
         "status": "verified_live",
@@ -390,7 +390,7 @@
       "itemUrl": "https://item.rakuten.co.jp/fto-r/4905789006570/",
       "affiliateUrl": "https://hb.afl.rakuten.co.jp/hgc/g00snbso.7cx6m99d.g00snbso.7cx6nfcc/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Ffto-r%2F4905789006570%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Ffto-r%2Fi%2F10321064%2F&rafcid=wsc_i_is_3fdd6218-dff7-43fd-8f3a-b4d75c514e43",
       "image": "https://thumbnail.image.rakuten.co.jp/@0_mall/fto-r/cabinet/image693/4905789006570_1.jpg?_ex=128x128",
-      "verifiedAt": "2026-12-31T02:34:17.173290+00:00",
+      "verifiedAt": "2027-01-01T02:41:17.080920+00:00",
       "specVerifiedAt": "2026-10-06",
       "audit": {
         "status": "verified_live",
@@ -432,7 +432,7 @@
       "itemUrl": "https://item.rakuten.co.jp/yadaya/ma3/",
       "affiliateUrl": "https://hb.afl.rakuten.co.jp/hgc/g00rr96o.7cx6m951.g00rr96o.7cx6neba/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fyadaya%2Fma3%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fyadaya%2Fi%2F10004655%2F&rafcid=wsc_i_is_3fdd6218-dff7-43fd-8f3a-b4d75c514e43",
       "image": "https://thumbnail.image.rakuten.co.jp/@0_mall/yadaya/cabinet/03330052/25min4.jpg?_ex=128x128",
-      "verifiedAt": "2026-12-31T02:34:17.173290+00:00",
+      "verifiedAt": "2027-01-01T02:41:17.080920+00:00",
       "specVerifiedAt": "2026-10-05",
       "audit": {
         "status": "verified_live",
@@ -465,12 +465,12 @@
       ],
       "recommendationRole": "budget",
       "score": 86,
-      "price": 4488,
+      "price": 4448,
       "itemCode": "naturum:18761592",
       "itemUrl": "https://item.rakuten.co.jp/naturum/3512540/",
       "affiliateUrl": "https://hb.afl.rakuten.co.jp/hgc/g00pn5fo.7cx6m0ea.g00pn5fo.7cx6n596/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fnaturum%2F3512540%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fnaturum%2Fi%2F18761592%2F&rafcid=wsc_i_is_3fdd6218-dff7-43fd-8f3a-b4d75c514e43",
       "image": "https://thumbnail.image.rakuten.co.jp/@0_mall/naturum/cabinet/goods/035125/40_1.jpg?_ex=128x128",
-      "verifiedAt": "2026-12-31T02:34:17.173290+00:00",
+      "verifiedAt": "2027-01-01T02:41:17.080920+00:00",
       "specVerifiedAt": "2026-10-06",
       "audit": {
         "status": "verified_live",
@@ -508,7 +508,7 @@
       "itemUrl": "https://item.rakuten.co.jp/naturum/3190704/",
       "affiliateUrl": "https://hb.afl.rakuten.co.jp/hgc/g00pn5fo.7cx6m0ea.g00pn5fo.7cx6n596/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fnaturum%2F3190704%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fnaturum%2Fi%2F18297311%2F&rafcid=wsc_i_is_3fdd6218-dff7-43fd-8f3a-b4d75c514e43",
       "image": "https://thumbnail.image.rakuten.co.jp/@0_mall/naturum/cabinet/goods/031907/04_1.jpg?_ex=128x128",
-      "verifiedAt": "2026-12-31T02:34:17.173290+00:00",
+      "verifiedAt": "2027-01-01T02:41:17.080920+00:00",
       "specVerifiedAt": "2026-10-05",
       "audit": {
         "status": "verified_live",
@@ -560,7 +560,7 @@
       "itemUrl": "https://item.rakuten.co.jp/anglers1/4969363811240/",
       "affiliateUrl": "https://hb.afl.rakuten.co.jp/hgc/g00r578o.7cx6ma3d.g00r578o.7cx6n0bc/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fanglers1%2F4969363811240%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fanglers1%2Fi%2F10074807%2F&rafcid=wsc_i_is_3fdd6218-dff7-43fd-8f3a-b4d75c514e43",
       "image": "https://thumbnail.image.rakuten.co.jp/@0_mall/anglers1/cabinet/03320943/vf-098vkon.jpg?_ex=128x128",
-      "verifiedAt": "2026-12-31T02:34:17.173290+00:00",
+      "verifiedAt": "2027-01-01T02:41:17.080920+00:00",
       "specVerifiedAt": "2026-10-06",
       "audit": {
         "status": "verified_live",
@@ -612,7 +612,7 @@
       "itemUrl": "https://item.rakuten.co.jp/naturum/3277862/",
       "affiliateUrl": "https://hb.afl.rakuten.co.jp/hgc/g00pn5fo.7cx6m0ea.g00pn5fo.7cx6n596/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fnaturum%2F3277862%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fnaturum%2Fi%2F18533413%2F&rafcid=wsc_i_is_3fdd6218-dff7-43fd-8f3a-b4d75c514e43",
       "image": "https://thumbnail.image.rakuten.co.jp/@0_mall/naturum/cabinet/goods/032778/62_1.jpg?_ex=128x128",
-      "verifiedAt": "2026-12-31T02:34:17.173290+00:00",
+      "verifiedAt": "2027-01-01T02:41:17.080920+00:00",
       "specVerifiedAt": "2026-10-05",
       "audit": {
         "status": "verified_live",
